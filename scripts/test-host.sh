@@ -128,6 +128,7 @@ HOST_TESTS="
   carplaytouchtest
   videosurfacetest
   plainformtest
+  isafptestest
   isacompattest
   rcpc2test
   panelreadtest
@@ -324,6 +325,7 @@ if [ -x "$CXX" ]; then
   link_test carplaytouchtest tests/host/carplaytouchtest.cpp
   link_test videosurfacetest tests/host/videosurfacetest.cpp kernel/bsd.cpp "$OBJ/log.o"
   link_test plainformtest  tests/host/plainformtest.cpp
+  link_test isafptestest     tests/host/isafptestest.cpp
   link_test isacompattest  -Wl,--wrap=getauxval tests/host/isacompattest.cpp kernel/isa_compat.cpp kernel/entry.S kernel/pacga.cpp
   link_test rcpc2test      -Wl,--wrap=getauxval tests/host/rcpc2test.cpp kernel/isa_compat.cpp kernel/entry.S kernel/pacga.cpp
   link_test panelreadtest  tests/host/panelreadtest.cpp
@@ -589,6 +591,10 @@ fi
 if [ "$TARGET" = local ] && [ ! -x build/host/plainformtest ]; then
   "${CXX_HOST:-c++}" -std=gnu++20 -O2 -fno-exceptions -fno-rtti \
     tests/host/plainformtest.cpp -o build/host/plainformtest
+fi
+if [ "$TARGET" = local ] && [ ! -x build/host/isafptestest ]; then
+  "${CXX_HOST:-c++}" -std=gnu++20 -O2 -fno-exceptions -fno-rtti \
+    tests/host/isafptestest.cpp -o build/host/isafptestest
 fi
 if [ "$TARGET" = local ] && [ ! -x build/host/panelreadtest ]; then
   "${CXX_HOST:-c++}" -std=gnu++20 -O2 -fno-exceptions -fno-rtti \

@@ -27,11 +27,13 @@ app and links are structured, and where everything lives in the repository.
   pointer-authentication keys switched off, so signed pointers behave as plain pointers.
   CPUs with PAuth need Linux 5.13+ or a kernel with PAC key control backported, such as
   Android 5.10 GKI. The minimum without PAuth is Linux 4.19. Where a processor lacks
-  Armv8.3 features (RCpc, JSCVT, PAuth), authenticated branches and loads
-  are rewritten to plain forms (and `LDAPR` to `LDAR` when RCpc is absent); remaining
-  unsupported instructions trap and are handled in software by `ikernel` (`isa_compat.cpp`,
-  experimental). A shared-cache `pacga` that traps is rewritten to a branch into a stub
-  that computes the same keyed code without a signal ([pacga.md](pacga.md)).
+  Armv8.3+ features (RCpc, RCpc2, JSCVT, PAuth, FRINTTS), authenticated branches and loads
+  are rewritten to plain forms where a one-instruction form exists (`LDAPR` → `LDAR` without
+  RCpc; zero-offset `LDAPUR`/`STLUR` → `LDAR`/`STLR` without RCpc2); remaining unsupported
+  instructions trap and are handled in software by `ikernel` (`isa_compat.cpp`). A shared-cache
+  `pacga` that traps is rewritten to a branch into a stub that computes the same keyed code
+  without a signal ([pacga.md](pacga.md)). LSE atomics are not emulated. See
+  [idroid-completed-status.md](idroid-completed-status.md) for the AOT vs SIGILL inventory.
 - **Hardware is described, not emulated.** The IOKit registry is generated from the phone's
   own device tree (`fwprep registry`). Without GPU acceleration, the display is a
   framebuffer service that Core Animation's software renderer draws into; touch, buttons,

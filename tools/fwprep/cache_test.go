@@ -56,25 +56,27 @@ func TestHostOptions(t *testing.T) {
 		}
 	}
 	for _, c := range []struct {
-		name    string
-		goos    string
-		goarch  string
-		hwcap   func(uint64) bool
-		ldar    bool
-		noPauth bool
-		noLse2  bool
+		name     string
+		goos     string
+		goarch   string
+		hwcap    func(uint64) bool
+		ldar     bool
+		noRcpc2  bool
+		noPauth  bool
+		noLse2   bool
 	}{
-		{"Android without RCpc, PAuth or LSE2", "android", "arm64", hw(), true, true, true},
-		{"Android with all", "android", "arm64", hw(hwcapLRCPC, hwcapPACA, hwcapUSCAT), false, false, false},
-		{"Android without RCpc", "android", "arm64", hw(hwcapPACA, hwcapUSCAT), true, false, false},
-		{"Android without PAuth", "android", "arm64", hw(hwcapLRCPC, hwcapUSCAT), false, true, false},
-		{"Android without LSE2", "android", "arm64", hw(hwcapLRCPC, hwcapPACA), false, false, true},
-		{"Linux without RCpc, PAuth or LSE2", "linux", "arm64", hw(), true, true, true},
-		{"a Mac: the defaults", "darwin", "arm64", hw(), false, false, false},
-		{"not arm64", "android", "386", hw(), false, false, false},
+		{"Android without RCpc, RCpc2, PAuth or LSE2", "android", "arm64", hw(), true, true, true, true},
+		{"Android with all", "android", "arm64", hw(hwcapLRCPC, hwcapILRCPC, hwcapPACA, hwcapUSCAT), false, false, false, false},
+		{"Android without RCpc", "android", "arm64", hw(hwcapPACA, hwcapUSCAT), true, true, false, false},
+		{"Android with RCpc without RCpc2", "android", "arm64", hw(hwcapLRCPC, hwcapPACA, hwcapUSCAT), false, true, false, false},
+		{"Android without PAuth", "android", "arm64", hw(hwcapLRCPC, hwcapILRCPC, hwcapUSCAT), false, false, true, false},
+		{"Android without LSE2", "android", "arm64", hw(hwcapLRCPC, hwcapILRCPC, hwcapPACA), false, false, false, true},
+		{"Linux without RCpc, RCpc2, PAuth or LSE2", "linux", "arm64", hw(), true, true, true, true},
+		{"a Mac: the defaults", "darwin", "arm64", hw(), false, false, false, false},
+		{"not arm64", "android", "386", hw(), false, false, false, false},
 	} {
 		got := hostOptions(c.goos, c.goarch, c.hwcap)
-		if want := (Options{Ldar: c.ldar, NoPauth: c.noPauth, NoLse2: c.noLse2}); got != want {
+		if want := (Options{Ldar: c.ldar, NoRcpc2: c.noRcpc2, NoPauth: c.noPauth, NoLse2: c.noLse2}); got != want {
 			t.Errorf("%s: got %+v, want %+v", c.name, got, want)
 		}
 	}
@@ -371,6 +373,28 @@ func TestPlainLdapr(t *testing.T) {
 	}
 }
 
+func TestPlainRcpc2(t *testing.T) {
+	for _, c := range []struct {
+		name     string
+		in, want uint32
+	}{
+		{"ldapur x0, [x1]", 0xD9400020, 0xC8DFFC20},
+		{"ldapur w2, [x3]", 0x99400062, 0x88DFFC62},
+		{"ldapurh w4, [x5]", 0x594000A4, 0x48DFFCA4},
+		{"ldapurb w6, [x7]", 0x194000E6, 0x08DFFCE6},
+		{"stlur x0, [x1]", 0xD9000020, 0xC89FFC20},
+		{"stlur w2, [x3]", 0x99000062, 0x889FFC62},
+		{"stlurb w6, [x7]", 0x190000E6, 0x089FFCE6},
+		{"ldapur x0, [x1, #8]: left", 0xD9401020, 0},
+		{"ldapursb x0, [x1]: left", 0x19800020, 0},
+		{"ldapr x0, [x1]: left", 0xF8BFC020, 0},
+	} {
+		if got := plainRcpc2(c.in); got != c.want {
+			t.Errorf("%s: %#08x -> %#08x, want %#08x", c.name, c.in, got, c.want)
+		}
+	}
+}
+
 // LDAPR becomes LDAR only with Options.Ldar.
 func TestRewriteCodeLdar(t *testing.T) {
 	for _, o := range []Options{{}, {Ldar: true}} {
@@ -383,6 +407,27 @@ func TestRewriteCodeLdar(t *testing.T) {
 		}
 		if got := words(b, m.foff+0x1004)[0]; got != want {
 			t.Errorf("%+v: %#08x, want %#08x", o, got, want)
+		}
+	}
+}
+
+func TestRewriteCodeNoRcpc2(t *testing.T) {
+	// pauthImage's __text is only 8 bytes (two words at +0x1000/+0x1004); put both
+	// rewritable forms there and a non-zero-offset LDAPUR in __const (not rewritten).
+	for _, o := range []Options{{}, {NoRcpc2: true}} {
+		b, m := pauthImage("/usr/lib/libobjc.A.dylib")
+		binary.LittleEndian.PutUint32(b[m.foff+0x1000:], 0xD9400020) // ldapur x0, [x1]
+		binary.LittleEndian.PutUint32(b[m.foff+0x1004:], 0xD9000024) // stlur x4, [x1]
+		binary.LittleEndian.PutUint32(b[m.foff+0x2000:], 0xD9401020) // ldapur x0, [x1, #8] in data
+		rewriteCode(b, m, o, nil)
+		wantLdapur, wantStlur := uint32(0xD9400020), uint32(0xD9000024)
+		if o.NoRcpc2 {
+			wantLdapur, wantStlur = 0xC8DFFC20, 0xC89FFC24
+		}
+		got := words(b, m.foff+0x1000, m.foff+0x1004, m.foff+0x2000)
+		if got[0] != wantLdapur || got[1] != wantStlur || got[2] != 0xD9401020 {
+			t.Errorf("%+v: %#08x %#08x %#08x, want %#08x %#08x %#08x",
+				o, got[0], got[1], got[2], wantLdapur, wantStlur, uint32(0xD9401020))
 		}
 	}
 }

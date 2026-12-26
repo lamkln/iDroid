@@ -37,8 +37,9 @@ import (
 //     TPIDRRO_EL0 at zero; ikernel keeps the guest's thread pointer in x18, which Apple's
 //     ABI leaves to the platform). Keep the original instruction sites for ikernel,
 //     which can read the current thread's TSD even when the caller uses x18;
-//   - rewrites the address-authentication instructions to their plain forms, and LDAPR to
-//     LDAR for a host without RCpc (rewriteCode);
+//   - rewrites the address-authentication instructions to their plain forms, LDAPR to
+//     LDAR for a host without RCpc, and zero-offset LDAPUR/STLUR to LDAR/STLR for a host
+//     without RCpc2 (rewriteCode);
 //   - and makes the code patches below.
 //
 // The rebases are not idempotent: a file is prepared once, from the firmware's own.
@@ -677,6 +678,10 @@ const (
 	ldaprMask      = 0x3FFFFC00
 	ldapr          = 0x38BFC000 // LDAPR{B,H} Wt/Xt, [Xn] (size in bits 31:30)
 	ldar           = 0x08DFFC00 // LDAR{B,H} Wt/Xt, [Xn]
+	stlr           = 0x089FFC00 // STLR{B,H} Wt/Xt, [Xn]
+	ldapurFamily   = 0x19000000 // LDAPUR/STLUR family (size in 31:30, opc in 23:22)
+	ldapurFamMask  = 0x3F200C00
+	ldapurImmMask  = 0x001FF000 // imm9 << 12; only imm9 == 0 has a one-instruction form
 	bucketLoad     = 0xA8FF25B1 // LDP X17, X9, [X13], #-16
 	bucketCompare  = 0xEB01013F // CMP X9, X1
 	bucketSign     = 0xCA01014A // EOR X10, X10, X1
@@ -732,6 +737,23 @@ func plainLdapr(w uint32) uint32 {
 		return 0
 	}
 	return ldar | w&0xC00003FF
+}
+
+// plainRcpc2 is a zero-offset LDAPUR's LDAR or STLUR's STLR, or 0 where w is none of those.
+// Sign-extending LDAPUR forms and non-zero offsets stay for ikernel's SIGILL path.
+func plainRcpc2(w uint32) uint32 {
+	if w&ldapurFamMask != ldapurFamily || w&ldapurImmMask != 0 {
+		return 0
+	}
+	size, opc := w>>30, w>>22&3
+	if size == 2 && opc == 3 || size == 3 && opc >= 2 || opc >= 2 {
+		return 0
+	}
+	base := uint32(ldar)
+	if opc == 0 {
+		base = stlr
+	}
+	return base | w&0xC00003FF
 }
 
 // softPacga is the UDF that stands for w, or 0 where w is no PACGA.
@@ -859,6 +881,9 @@ func rewriteImage(b []byte, m mapping, h uint64, o Options, tsd *[]uint64) int {
 				}
 				if p == 0 && o.Ldar {
 					p = plainLdapr(w)
+				}
+				if p == 0 && o.NoRcpc2 {
+					p = plainRcpc2(w)
 				}
 				if p == 0 && o.NoLse2 {
 					p = emptySlotCheck(b, off, from, from+ssize)
@@ -1281,9 +1306,10 @@ func applyCodePatches(b []byte) (int, error) {
 
 // Options are the host-dependent parts of the preparation.
 type Options struct {
-	Ldar    bool // LDAPR to LDAR: for a host without RCpc
-	NoPauth bool // XPACI to NOP, the stubs' BRAA to BR: for a host without PAuth
-	NoLse2  bool // objc_msgSend checks for an entry read in halves: for a host without LSE2
+	Ldar     bool // LDAPR to LDAR: for a host without RCpc
+	NoRcpc2  bool // zero-offset LDAPUR/STLUR to LDAR/STLR: for a host without RCpc2
+	NoPauth  bool // XPACI to NOP, the stubs' BRAA to BR: for a host without PAuth
+	NoLse2   bool // objc_msgSend checks for an entry read in halves: for a host without LSE2
 	// PACGA to a UDF that ikernel answers: for a host whose cores do not agree on it
 	SoftPacga bool
 }
@@ -1302,16 +1328,18 @@ func hostOptions(goos, goarch string, hwcap func(uint64) bool) Options {
 	arm64 := goarch == "arm64"
 	return Options{
 		Ldar:    linux && arm64 && !hwcap(hwcapLRCPC),
+		NoRcpc2: linux && arm64 && !hwcap(hwcapILRCPC),
 		NoPauth: linux && arm64 && !hwcap(hwcapPACA),
 		NoLse2:  linux && arm64 && !hwcap(hwcapUSCAT),
 	}
 }
 
 const (
-	atHWCap    = 16
-	hwcapLRCPC = 1 << 15
-	hwcapUSCAT = 1 << 25 // LSE2
-	hwcapPACA  = 1 << 30
+	atHWCap     = 16
+	hwcapLRCPC  = 1 << 15
+	hwcapUSCAT  = 1 << 25 // LSE2
+	hwcapILRCPC = 1 << 26 // RCpc2 (LDAPUR/STLUR)
+	hwcapPACA   = 1 << 30
 )
 
 // hostHWCap reports whether AT_HWCAP has bit; true where the auxiliary vector cannot be read.
@@ -1960,6 +1988,7 @@ func cacheCmd(args []string) error {
 	patchOnly := fl.Bool("patch-only", false, "only the code patches, in a prepared DIR")
 	o := HostOptions()
 	fl.BoolVar(&o.Ldar, "ldar", o.Ldar, "rewrite LDAPR to LDAR, for a device without RCpc (the default on such a device)")
+	fl.BoolVar(&o.NoRcpc2, "norcpc2", o.NoRcpc2, "rewrite zero-offset LDAPUR/STLUR to LDAR/STLR, for a device without RCpc2 (the default on such a device)")
 	fl.BoolVar(&o.SoftPacga, "softpacga", o.SoftPacga, "have ikernel compute PACGA, for a device whose cores do not agree on it (the default on such a device)")
 	fl.BoolVar(&o.NoPauth, "nopauth", o.NoPauth, "rewrite XPACI and the stubs' BRAA, for a device without PAuth (the default on such a device)")
 	fl.BoolVar(&o.NoLse2, "nolse2", o.NoLse2, "make objc_msgSend check for a method cache's entry read in halves, for a device without LSE2 (the default on such a device)")

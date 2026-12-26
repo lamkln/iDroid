@@ -33,24 +33,54 @@ class IsaCensusTest(unittest.TestCase):
         self.assertIn("no dyld_shared_cache_arm64e", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def write_cache(self, cache: str, words: list[int]) -> None:
+        code = struct.pack(f"<{len(words)}I", *words)
+        header = bytearray(0x200)
+        header[0:8] = b"dyld_v1\x00"
+        struct.pack_into("<II", header, 0x10, 0x200, 1)
+        mapping = struct.pack("<QQQII", 0, len(code), 0x200 + 32, 5, 4)
+        (Path(cache) / "dyld_shared_cache_arm64e").write_bytes(
+            bytes(header) + mapping + code)
+
     @unittest.skipIf(numpy is None, "numpy is not installed")
     def test_scans_a_cache(self):
         # fadd h0/h1/h2, fadd s0/s1/s2, fadd d0/d1/d2, then SDOT and UDOT
         # on v0/v1/v2 in both vector widths, and an unrelated vector MUL.
-        code = struct.pack("<8I", 0x1EE22820, 0x1E222820, 0x1E622820,
-                           0x0E829420, 0x2E829420, 0x4E829420, 0x6E829420, 0x4EA29C20)
+        words = [0x1EE22820, 0x1E222820, 0x1E622820,
+                 0x0E829420, 0x2E829420, 0x4E829420, 0x6E829420, 0x4EA29C20]
         with tempfile.TemporaryDirectory() as cache:
-            header = bytearray(0x200)
-            header[0:8] = b"dyld_v1\x00"
-            struct.pack_into("<II", header, 0x10, 0x200, 1)
-            mapping = struct.pack("<QQQII", 0, len(code), 0x200 + 32, 5, 4)
-            (Path(cache) / "dyld_shared_cache_arm64e").write_bytes(
-                bytes(header) + mapping + code)
+            self.write_cache(cache, words)
             result = self.run_census(cache)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("executable words scanned: 8 ", result.stdout)
         self.assertRegex(result.stdout, r"fp16 scalar \(approx\)\s+1\s")
         self.assertRegex(result.stdout, r"sdot/udot vector\s+4\s")
+
+    @unittest.skipIf(numpy is None, "numpy is not installed")
+    def test_counts_xpaci_swp_frintts(self):
+        # XPACI/XPACD must not be lost under the PAC/AUT mask; SWP is distinct
+        # from LDADD (bit 15); FRINT32Z is FEAT_FRINTTS.
+        words = [
+            0xDAC143E0,  # xpaci x0
+            0xDAC147F1,  # xpacd x17
+            0xDAC10020,  # pacia x0, x1
+            0x38200040,  # ldadd w0, w1, [x2]
+            0x38208040,  # swp w0, w1, [x2]
+            0x1E284020,  # frint32z s0, s1
+            0xD50330FF,  # sb
+            0xF8BFC020,  # ldapr x0, [x1]
+        ]
+        with tempfile.TemporaryDirectory() as cache:
+            self.write_cache(cache, words)
+            result = self.run_census(cache)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertRegex(result.stdout, r"xpaci/xpacd\s+2\s")
+        self.assertRegex(result.stdout, r"pac/aut \(dp1\)\s+1\s")
+        self.assertRegex(result.stdout, r"LSE ld<op>\s+1\s")
+        self.assertRegex(result.stdout, r"LSE swp\s+1\s")
+        self.assertRegex(result.stdout, r"frintts\s+1\s")
+        self.assertRegex(result.stdout, r"sb\s+1\s")
+        self.assertRegex(result.stdout, r"ldapr\s+1\s")
 
 
 if __name__ == "__main__":

@@ -69,6 +69,19 @@ constexpr Case kCntpct[] = {
     {"mrs x0, cntfrq_el0: left", 0xd53be000u, 0},
 };
 
+constexpr Case kRcpc2[] = {
+    {"ldapur x0, [x1] -> ldar", 0xd9400020u, 0xc8dffc20u},
+    {"ldapur w2, [x3] -> ldar", 0x99400062u, 0x88dffc62u},
+    {"ldapurh w4, [x5] -> ldarh", 0x594000a4u, 0x48dffca4u},
+    {"ldapurb w6, [x7] -> ldarb", 0x194000e6u, 0x08dffce6u},
+    {"stlur x0, [x1] -> stlr", 0xd9000020u, 0xc89ffc20u},
+    {"stlur w2, [x3] -> stlr", 0x99000062u, 0x889ffc62u},
+    {"stlurb w6, [x7] -> stlrb", 0x190000e6u, 0x089ffce6u},
+    {"ldapur x0, [x1, #8]: left for SIGILL", 0xd9401020u, 0},
+    {"ldapursb x0, [x1]: left (sign-extend)", 0x19800020u, 0},
+    {"ldapr x0, [x1]: left (RCpc, not RCpc2)", 0xf8bfc020u, 0},
+};
+
 template <size_t N>
 void test_cases(const char* what, const Case (&cases)[N], Lacks lacks) {
   bool right = true, known = true, none = true;
@@ -186,9 +199,10 @@ void test_ranges() {
 }  // namespace
 
 int main() {
-  test_cases("without PAuth", kPauth, {.address_pac = true, .rcpc = false, .cntpct = false});
-  test_cases("without RCpc", kRcpc, {.address_pac = false, .rcpc = true, .cntpct = false});
-  test_cases("trapped CNTPCT_EL0", kCntpct, {.address_pac = false, .rcpc = false, .cntpct = true});
+  test_cases("without PAuth", kPauth, {.address_pac = true, .rcpc = false, .rcpc2 = false, .cntpct = false});
+  test_cases("without RCpc", kRcpc, {.address_pac = false, .rcpc = true, .rcpc2 = false, .cntpct = false});
+  test_cases("without RCpc2", kRcpc2, {.address_pac = false, .rcpc = false, .rcpc2 = true, .cntpct = false});
+  test_cases("trapped CNTPCT_EL0", kCntpct, {.address_pac = false, .rcpc = false, .rcpc2 = false, .cntpct = true});
   test_sections();
   test_corecrypto_kept();
   test_ranges();
