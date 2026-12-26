@@ -15,8 +15,8 @@
     <string name="back">पीछे</string>
     <string name="retry">फिर से जांचें</string>
 
-    <string name="welcome_title">iDroid में आपका स्वागत है</string>
-    <string name="welcome_body">iDroid इस ऐप के अंदर iPhone के ऑपरेटिंग सिस्टम, iOS को चलाता है।</string>
+    <string name="welcome_title">iDroid Completed में आपका स्वागत है</string>
+    <string name="welcome_body">iDroid Completed इस ऐप के अंदर iPhone के ऑपरेटिंग सिस्टम, iOS को चलाता है।</string>
     <string name="welcome_note">फ़र्मवेयर Apple के सर्वर से डाउनलोड करके एक बार तैयार किया जाता है; इस दौरान आप ऐप छोड़ सकते हैं। यह Apple का सॉफ़्टवेयर है: इसे डाउनलोड करके आप इसे Apple के लाइसेंस के तहत उपयोग करने के लिए सहमत होते हैं।</string>
     <string name="welcome_start">शुरू करें</string>
     <string name="welcome_choose">चुनें कि क्या चलाना है। अन्य को बाद में सेटिंग्स में जोड़ा जा सकता है।</string>

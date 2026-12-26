@@ -276,7 +276,7 @@ jobs:
                      PenStateTest \
                      BootStatsTest GpuCacheKeyTest LocalSocketInputTest BootWaitTest CameraYuvTest CameraMeteringTest ExitSummaryTest HapticDetectorTest RichTapWorkerTest NetworkReportTest \
                      UpdateSiteTest UpdateFeedTest UpdateVersionTest NetworkSummaryTest ThermalSnapshotTest MacKeyMapCharTest PhantomGuideTest LockScreenTest CellularMappingTest BluetoothSbcTest BluetoothRfcommTest PinTest; do
-            java -cp build/host/java-classes "dev.idroid.panel.$cls"
+            java -cp build/host/java-classes "dev.idroidcompleted.panel.$cls"
           done
           # Against small stand-ins for Android's classes, which are kept out of the other tests.
           mkdir -p build/host/airdrop-classes
@@ -284,7 +284,7 @@ jobs:
             $(find tests/host/airdrop-stubs -name '*.java') \
             app/src/dev/idroid/panel/AirDropProvider.java app/src/dev/idroid/panel/GuestAirDrop.java \
             tests/host/AirDropProviderTest.java
-          java -cp build/host/airdrop-classes dev.idroid.panel.AirDropProviderTest
+          java -cp build/host/airdrop-classes dev.idroidcompleted.panel.AirDropProviderTest
           ANDROID_JAR="$(ls "$ANDROID_HOME"/platforms/android-*/android.jar | sort -V | tail -1)"
           mkdir -p build/host/hidden-classes
           javac --release 8 -encoding UTF-8 -Xlint:-options -cp "$ANDROID_JAR" -d build/host/hidden-classes \
@@ -296,7 +296,7 @@ jobs:
             app/src/dev/idroid/panel/PrivilegeRootServer.java \
             app/src/dev/idroid/panel/HostPrivilege.java \
             tests/android/HostPrivilegeTest.java
-          java -cp "$PRIV_CP" dev.idroid.panel.HostPrivilegeTest
+          java -cp "$PRIV_CP" dev.idroidcompleted.panel.HostPrivilegeTest
 
   build-ikernel:
     needs: plan

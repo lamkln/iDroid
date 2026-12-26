@@ -13,8 +13,8 @@
     <string name="back">Bumalik</string>
     <string name="retry">Suriin muli</string>
 
-    <string name="welcome_title">Maligayang pagdating sa iDroid</string>
-    <string name="welcome_body">Pinapatakbo ng iDroid ang iOS, ang operating system para sa iPhone, sa loob ng app na ito.</string>
+    <string name="welcome_title">Maligayang pagdating sa iDroid Completed</string>
+    <string name="welcome_body">Pinapatakbo ng iDroid Completed ang iOS, ang operating system para sa iPhone, sa loob ng app na ito.</string>
     <string name="welcome_note">Ang firmware ay ida-download mula sa mga server ng Apple at ihahanda nang isang beses; maaari mong iwanan ang app pansamantala. Software ito ng Apple: sa pag-download nito, sumasang-ayon kang gamitin ito sa ilalim ng lisensya ng Apple.</string>
     <string name="welcome_start">Simulan</string>
     <string name="welcome_choose">Piliin kung ano ang patatakbuhin. Maaaring idagdag ang iba mamaya sa Mga Setting.</string>

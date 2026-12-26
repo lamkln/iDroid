@@ -14,8 +14,8 @@
     <string name="back">رجوع</string>
     <string name="retry">التحقق مرة أخرى</string>
 
-    <string name="welcome_title">مرحبًا بك في iDroid</string>
-    <string name="welcome_body">يشغّل iDroid نظام iOS، نظام تشغيل iPhone، داخل هذا التطبيق.</string>
+    <string name="welcome_title">مرحبًا بك في iDroid Completed</string>
+    <string name="welcome_body">يشغّل iDroid Completed نظام iOS، نظام تشغيل iPhone، داخل هذا التطبيق.</string>
     <string name="welcome_note">تُنزَّل البرامج الثابتة من خوادم Apple وتُجهَّز مرة واحدة؛ ويمكنك مغادرة التطبيق في أثناء ذلك. إنها برمجيات Apple: وبتنزيلها توافق على استخدامها وفق ترخيص Apple.</string>
     <string name="welcome_start">ابدأ</string>
     <string name="welcome_choose">اختر ما تريد تشغيله. يمكن إضافة الأنظمة الأخرى لاحقًا من الإعدادات.</string>

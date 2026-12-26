@@ -10,19 +10,19 @@ from test_wifi_link import PANEL, STUBS as WIFI_STUBS
 
 
 STUBS = dict(WIFI_STUBS)
-del STUBS["dev.idroid.panel.CarPlay"]
+del STUBS["dev.idroidcompleted.panel.CarPlay"]
 STUBS.update({
-    "dev.idroid.panel.Device": """
+    "dev.idroidcompleted.panel.Device": """
         static final Device PHONE = new Device();
         static Device current(android.content.Context c) { return PHONE; }
     """,
-    "dev.idroid.panel.BluetoothLink": "static boolean supported(android.content.Context c) { return true; }",
-    "dev.idroid.panel.WifiLink": """
+    "dev.idroidcompleted.panel.BluetoothLink": "static boolean supported(android.content.Context c) { return true; }",
+    "dev.idroidcompleted.panel.WifiLink": """
         static int announced;
         static void refresh() { announced = CarPlay.requestSession(); }
         static java.io.File socketPath(android.content.Context c) { return new java.io.File("unused"); }
     """,
-    "dev.idroid.panel.LocationLink": """
+    "dev.idroidcompleted.panel.LocationLink": """
         static int routeChanges;
         static void onCarPlayRouteChanged() { ++routeChanges; }
     """,
@@ -188,7 +188,7 @@ STUBS["android.net.ConnectivityManager"] = STUBS["android.net.ConnectivityManage
     }
 """
 
-DRIVER = """package dev.idroid.panel;
+DRIVER = """package dev.idroidcompleted.panel;
 import android.content.Context;
 import android.net.*;
 import android.net.ConnectivityManager.NetworkCallback;
@@ -604,4 +604,4 @@ class CarPlayRequestTest(unittest.TestCase):
                        ("CarPlay", "CarPlayRoute", "BluetoothHandoff", "LocalSocketInput")]
             subprocess.run(["javac", "--release", "8", "-Xlint:-options", "-d", tmp,
                             *folder.glob("*.java"), *sources], check=True)
-            subprocess.run(["java", "-cp", tmp, "dev.idroid.panel.RequestReplay"], check=True, timeout=15)
+            subprocess.run(["java", "-cp", tmp, "dev.idroidcompleted.panel.RequestReplay"], check=True, timeout=15)

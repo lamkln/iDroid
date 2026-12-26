@@ -13,8 +13,8 @@
     <string name="back">Terug</string>
     <string name="retry">Opnieuw controleren</string>
 
-    <string name="welcome_title">Welkom bij iDroid</string>
-    <string name="welcome_body">iDroid draait iOS, het besturingssysteem van de iPhone, binnen deze app.</string>
+    <string name="welcome_title">Welkom bij iDroid Completed</string>
+    <string name="welcome_body">iDroid Completed draait iOS, het besturingssysteem van de iPhone, binnen deze app.</string>
     <string name="welcome_note">De firmware wordt gedownload van de servers van Apple en eenmalig voorbereid; je kunt de app ondertussen verlaten. Het is software van Apple: door deze te downloaden ga je akkoord met gebruik onder de licentie van Apple.</string>
     <string name="welcome_start">Start</string>
     <string name="welcome_choose">Kies wat je wilt uitvoeren. De andere kunnen later in Instellingen worden toegevoegd.</string>

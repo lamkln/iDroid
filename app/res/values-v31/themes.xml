@@ -13,7 +13,7 @@
     </style>
 
     <!-- Optional Android 12+ Monet wallpaper palette (dark mode). Opt-in via ThemePrefs.monet(). -->
-    <style name="Theme.Idroid.Monet" parent="@style/Theme.Idroid">
+    <style name="Theme.IdroidCompleted.Monet" parent="@style/Theme.IdroidCompleted">
         <item name="android:windowBackground">@android:color/system_neutral1_1000</item>
         <item name="android:colorBackground">@android:color/system_neutral1_1000</item>
         <item name="android:statusBarColor">@android:color/system_neutral1_1000</item>

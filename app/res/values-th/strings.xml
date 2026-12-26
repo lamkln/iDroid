@@ -15,8 +15,8 @@
     <string name="back">ย้อนกลับ</string>
     <string name="retry">ตรวจสอบอีกครั้ง</string>
 
-    <string name="welcome_title">ยินดีต้อนรับสู่ iDroid</string>
-    <string name="welcome_body">iDroid รัน iOS ซึ่งเป็นระบบปฏิบัติการสำหรับ iPhone ภายในแอปนี้</string>
+    <string name="welcome_title">ยินดีต้อนรับสู่ iDroid Completed</string>
+    <string name="welcome_body">iDroid Completed รัน iOS ซึ่งเป็นระบบปฏิบัติการสำหรับ iPhone ภายในแอปนี้</string>
     <string name="welcome_note">เฟิร์มแวร์จะถูกดาวน์โหลดจากเซิร์ฟเวอร์ของ Apple และเตรียมไว้เพียงครั้งเดียว คุณสามารถออกจากแอปได้ระหว่างนี้ โดยเป็นซอฟต์แวร์ของ Apple: การดาวน์โหลดถือว่าคุณตกลงที่จะใช้งานภายใต้ใบอนุญาตของ Apple</string>
     <string name="welcome_start">เริ่ม</string>
     <string name="welcome_choose">เลือกสิ่งที่ต้องการรัน ระบบอื่นสามารถเพิ่มได้ภายหลังในการตั้งค่า</string>

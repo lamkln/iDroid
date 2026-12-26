@@ -15,8 +15,8 @@
     <string name="back">Kembali</string>
     <string name="retry">Periksa lagi</string>
 
-    <string name="welcome_title">Selamat datang di iDroid</string>
-    <string name="welcome_body">iDroid menjalankan iOS, sistem operasi untuk iPhone, di dalam aplikasi ini.</string>
+    <string name="welcome_title">Selamat datang di iDroid Completed</string>
+    <string name="welcome_body">iDroid Completed menjalankan iOS, sistem operasi untuk iPhone, di dalam aplikasi ini.</string>
     <string name="welcome_note">Firmware diunduh dari server Apple dan disiapkan sekali saja; Anda dapat meninggalkan aplikasi selama proses ini. Firmware adalah perangkat lunak milik Apple: dengan mengunduhnya, Anda setuju menggunakannya sesuai lisensi Apple.</string>
     <string name="welcome_start">Mulai</string>
     <string name="welcome_choose">Pilih sistem yang ingin dijalankan. Sistem lainnya dapat ditambahkan nanti di Pengaturan.</string>

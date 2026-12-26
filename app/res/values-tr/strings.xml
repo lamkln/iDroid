@@ -14,8 +14,8 @@
     <string name="back">Geri</string>
     <string name="retry">Yeniden denetle</string>
 
-    <string name="welcome_title">iDroid\'e hoş geldiniz</string>
-    <string name="welcome_body">iDroid, iPhone\'un işletim sistemi olan iOS\'u bu uygulamanın içinde çalıştırır.</string>
+    <string name="welcome_title">iDroid Completed\'e hoş geldiniz</string>
+    <string name="welcome_body">iDroid Completed, iPhone\'un işletim sistemi olan iOS\'u bu uygulamanın içinde çalıştırır.</string>
     <string name="welcome_note">Aygıt yazılımı Apple\'ın sunucularından indirilir ve bir kez hazırlanır; bu sırada uygulamadan ayrılabilirsiniz. Bu yazılım Apple\'a aittir: indirerek Apple\'ın lisansı kapsamında kullanmayı kabul edersiniz.</string>
     <string name="welcome_start">Başla</string>
     <string name="welcome_choose">Çalıştırılacak sistemi seçin. Diğerleri daha sonra Ayarlar\'dan eklenebilir.</string>

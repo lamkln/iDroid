@@ -15,8 +15,8 @@
     <string name="back">Zpět</string>
     <string name="retry">Zkontrolovat znovu</string>
 
-    <string name="welcome_title">Vítejte v iDroidu</string>
-    <string name="welcome_body">iDroid spouští iOS, operační systém pro iPhone, uvnitř této aplikace.</string>
+    <string name="welcome_title">Vítejte v iDroid Completedu</string>
+    <string name="welcome_body">iDroid Completed spouští iOS, operační systém pro iPhone, uvnitř této aplikace.</string>
     <string name="welcome_note">Firmware se stáhne ze serverů Apple a jednou připraví; mezitím můžete aplikaci opustit. Jde o software společnosti Apple: jeho stažením souhlasíte s jeho používáním podle licence Apple.</string>
     <string name="welcome_start">Začít</string>
     <string name="welcome_choose">Vyberte, co chcete spustit. Ostatní systémy lze přidat později v Nastavení.</string>

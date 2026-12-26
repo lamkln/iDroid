@@ -48,7 +48,7 @@
 
     <!-- Every dialog the app shows, in the app's own dark card rather than the device's
          default (which follows the system and is light on a light-themed phone). Applied both
-         as Theme.Idroid's alertDialogTheme and explicitly by Dialogs.builder, so the
+         as Theme.IdroidCompleted's alertDialogTheme and explicitly by Dialogs.builder, so the
          full-screen Panel theme's dialogs match the settings ones. -->
     <style name="Animation.Idroid.Dialog" parent="@android:style/Animation.Dialog">
         <item name="android:windowEnterAnimation">@anim/dialog_enter</item>

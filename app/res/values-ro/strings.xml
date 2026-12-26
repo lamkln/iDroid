@@ -15,8 +15,8 @@
     <string name="back">Înapoi</string>
     <string name="retry">Verifică din nou</string>
 
-    <string name="welcome_title">Bun venit la iDroid</string>
-    <string name="welcome_body">iDroid rulează iOS, sistemul de operare pentru iPhone, în interiorul acestei aplicații.</string>
+    <string name="welcome_title">Bun venit la iDroid Completed</string>
+    <string name="welcome_body">iDroid Completed rulează iOS, sistemul de operare pentru iPhone, în interiorul acestei aplicații.</string>
     <string name="welcome_note">Firmware-ul este descărcat de pe serverele Apple și pregătit o singură dată; poți părăsi aplicația între timp. Este software Apple: prin descărcare accepți să îl folosești conform licenței Apple.</string>
     <string name="welcome_start">Începe</string>
     <string name="welcome_choose">Alege ce să rulezi. Celelalte pot fi adăugate ulterior, în Setări.</string>

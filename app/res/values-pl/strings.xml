@@ -15,8 +15,8 @@
     <string name="back">Wstecz</string>
     <string name="retry">Sprawdź ponownie</string>
 
-    <string name="welcome_title">Witaj w iDroid</string>
-    <string name="welcome_body">iDroid uruchamia iOS, system operacyjny iPhone\'a, wewnątrz tej aplikacji.</string>
+    <string name="welcome_title">Witaj w iDroid Completed</string>
+    <string name="welcome_body">iDroid Completed uruchamia iOS, system operacyjny iPhone\'a, wewnątrz tej aplikacji.</string>
     <string name="welcome_note">Oprogramowanie układowe jest pobierane z serwerów Apple i przygotowywane raz; w międzyczasie możesz opuścić aplikację. Jest to oprogramowanie Apple: pobierając je, zgadzasz się na korzystanie z niego na warunkach licencji Apple.</string>
     <string name="welcome_start">Rozpocznij</string>
     <string name="welcome_choose">Wybierz, co uruchomić. Pozostałe systemy możesz dodać później w Ustawieniach.</string>

@@ -13,8 +13,8 @@
     <string name="back">ফিরে যান</string>
     <string name="retry">আবার পরীক্ষা করুন</string>
 
-    <string name="welcome_title">iDroid-এ স্বাগতম</string>
-    <string name="welcome_body">iDroid এই অ্যাপের ভিতরে iPhone-এর অপারেটিং সিস্টেম iOS চালায়।</string>
+    <string name="welcome_title">iDroid Completed-এ স্বাগতম</string>
+    <string name="welcome_body">iDroid Completed এই অ্যাপের ভিতরে iPhone-এর অপারেটিং সিস্টেম iOS চালায়।</string>
     <string name="welcome_note">ফার্মওয়্যারটি Apple-এর সার্ভার থেকে ডাউনলোড করে একবার প্রস্তুত করা হয়; এই সময় আপনি অ্যাপ ছেড়ে যেতে পারেন। এটি Apple-এর সফটওয়্যার: ডাউনলোড করার মাধ্যমে আপনি Apple-এর লাইসেন্সের অধীনে এটি ব্যবহার করতে সম্মত হচ্ছেন।</string>
     <string name="welcome_start">শুরু করুন</string>
     <string name="welcome_choose">কী চালাবেন তা বেছে নিন। অন্যগুলো পরে সেটিংসে যোগ করা যাবে।</string>
