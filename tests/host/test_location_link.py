@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 
-PANEL = Path(__file__).resolve().parents[2] / "app/src/dev/idroid/panel"
+PANEL = Path(__file__).resolve().parents[2] / "app/src/dev/idroidcompleted/panel"
 
 STUBS = {
     "android.Manifest": """

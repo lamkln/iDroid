@@ -29,7 +29,7 @@ and pixel packer. The test does not boot an iPhone or use a network.
 ```sh
 out=$(mktemp -d)
 sdk="$ANDROID_HOME/platforms/android-36/android.jar"
-src=app/src/dev/idroid/panel
+src=app/src/dev/idroidcompleted/panel
 mkdir "$out/classes"
 # This standalone probe reads the decoded images itself and needs no display library.
 cat > "$out/DisplayLink.java" <<'EOF'

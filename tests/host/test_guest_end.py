@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-PANEL = ROOT / "app/src/dev/idroid/panel"
+PANEL = ROOT / "app/src/dev/idroidcompleted/panel"
 
 
 def block(source, signature):

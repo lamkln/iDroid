@@ -63,7 +63,7 @@ def build_host(tmp, sdk):
     if not jar.is_file() or not d8:
         raise RuntimeError("Install Android SDK Platform 36 and Android SDK Build-Tools")
     subprocess.run(["javac", "--release", "8", "-encoding", "UTF-8", "-cp", jar, "-d", tmp,
-                    ROOT / "app/src/dev/idroid/panel/CameraYuv.java", HERE / "AvcProbe.java"], check=True)
+                    ROOT / "app/src/dev/idroidcompleted/panel/CameraYuv.java", HERE / "AvcProbe.java"], check=True)
     subprocess.run(["java", "-cp", d8, "com.android.tools.r8.D8", "--min-api", "29", "--lib", jar,
                     "--output", tmp, *tmp.rglob("*.class")], check=True)
     return tmp / "classes.dex"
