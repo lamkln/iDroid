@@ -53,7 +53,7 @@ STUBS = {
                 try { do Thread.sleep(Math.min(ms, 5)); while (held); } catch (InterruptedException e) { throw new AssertionError(e); }
             }
         }""",
-    "dev/idroid/panel/Stubs.java": """package dev.idroidcompleted.panel;
+    "dev/idroidcompleted/panel/Stubs.java": """package dev.idroidcompleted.panel;
         import android.content.Context;
         class BackgroundService { static volatile boolean running; static void stop() { running = false; } }
         class WifiLink { static void stop() {} }
@@ -257,7 +257,7 @@ class GuestEndTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             files = dict(STUBS)
-            files["dev/idroid/panel/Kernel.java"] = KERNEL.replace(
+            files["dev/idroidcompleted/panel/Kernel.java"] = KERNEL.replace(
                 "__REAL__", "\n\n    ".join(block(source, s) for s in REAL))
             for name, text in files.items():
                 path = root / "src" / name

@@ -41,7 +41,7 @@ javac --release 8 -encoding UTF-8 -cp "$sdk" -d "$out/classes" \
   "$src"/{CameraYuv,AvcProtocol,VideoFrames,VideoDecoderLink,AerialDecoder}.java \
   "$out/DisplayLink.java" spikes/avplayer/AvcOrder.java
 "$ANDROID_HOME/build-tools/36.0.0/d8" --lib "$sdk" --min-api 31 \
-  --output "$out/test.jar" "$out"/classes/dev/idroid/panel/*.class
+  --output "$out/test.jar" "$out"/classes/dev/idroidcompleted/panel/*.class
 ffmpeg -v error -f lavfi -i testsrc2=size=854x480:rate=30:duration=2 \
   -c:v libx264 -pix_fmt yuv420p -bf 3 -g 60 -movflags +faststart "$out/order.mp4"
 dir=$(adb shell mktemp -d /data/local/tmp/avc.XXXXXXXX | tr -d '\r')
