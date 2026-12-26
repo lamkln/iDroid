@@ -17,14 +17,25 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <thread>
 
 #include "../../kernel/bsd_aio.h"
 #include "../../kernel/darwin.h"
+#include "../../kernel/shm.h"
+#include "../../kernel/signals.h"
 #include "../../kernel/threads.h"
 #include "../../kernel/gen/trap_names.inc"
 
 namespace idroid {
 uint32_t g_log_mask = 0;
+static bool g_thread_ending = false;
+static std::atomic<bool> g_sig_pending{false};
+static ThreadHost g_thread{};
+static bool g_have_thread = false;
+
+bool thread_ending() { return g_thread_ending; }
+ThreadHost* current_thread() { return g_have_thread ? &g_thread : nullptr; }
+bool guest_signal_has_pending(ThreadHost*) { return g_sig_pending.load(std::memory_order_relaxed); }
 void logf(const char* fmt, ...) {
   va_list ap;
   va_start(ap, fmt);
@@ -669,6 +680,59 @@ int main() {
     idroid::threads::g_blocking_leave = prev_leave;
     check(guard_enters >= 1 && guard_enters == guard_leaves,
           "aio_suspend enters and leaves BlockingGuard on constrained worker");
+  }
+
+  // 11. aio_suspend publishes location_wait so a guest signal can wake the futex.
+  {
+    g_have_thread = true;
+    g_thread.location_wait = nullptr;
+    g_sig_pending.store(false, std::memory_order_relaxed);
+
+    pthread_mutex_lock(&g_write_gate.mu);
+    g_write_gate.entered = false;
+    g_write_gate.release = false;
+    pthread_mutex_unlock(&g_write_gate.mu);
+
+    char sbuf[] = "WAIT";
+    DarwinAiocb scb = make_cb(fd, 0, sbuf, 4);
+    g_gate_addr.store(ptr(sbuf), std::memory_order_release);
+    WriteThreadArgs sargs{&scb};
+    pthread_t stid{};
+    check(pthread_create(&stid, nullptr, writer_thread_fn, &sargs) == 0, "spawn gated writer for signal wait");
+    pthread_mutex_lock(&g_write_gate.mu);
+    while (!g_write_gate.entered) pthread_cond_wait(&g_write_gate.cv, &g_write_gate.mu);
+    pthread_mutex_unlock(&g_write_gate.mu);
+
+    uint64_t slist[1] = {ptr(&scb)};
+    std::atomic<int> serr{-1};
+    std::thread waiter([&] { serr.store(run(B_aio_suspend, ptr(slist), 1, 0).err); });
+    std::atomic<uint32_t>* word = nullptr;
+    for (int i = 0; i < 200 && word == nullptr; ++i) {
+      word = __atomic_load_n(&g_thread.location_wait, __ATOMIC_ACQUIRE);
+      if (!word) {
+        timespec nap{0, 1000000};
+        nanosleep(&nap, nullptr);
+      }
+    }
+    check(word != nullptr, "aio_suspend publishes location_wait");
+    g_sig_pending.store(true, std::memory_order_relaxed);
+    if (word) {
+      word->fetch_add(1, std::memory_order_release);
+      shm::futex_wake_all(word);
+    }
+    waiter.join();
+    check(serr.load() == d::EINTR_, "aio_suspend returns EINTR after a published signal wake");
+
+    pthread_mutex_lock(&g_write_gate.mu);
+    g_write_gate.release = true;
+    pthread_cond_broadcast(&g_write_gate.cv);
+    pthread_mutex_unlock(&g_write_gate.mu);
+    pthread_join(stid, nullptr);
+    g_gate_addr.store(0, std::memory_order_release);
+    check(run(B_aio_return, ptr(&scb)).v0 == 4, "consume gated write after signal-wake check");
+    g_sig_pending.store(false, std::memory_order_relaxed);
+    g_have_thread = false;
+    g_thread.location_wait = nullptr;
   }
 
   close(fd);

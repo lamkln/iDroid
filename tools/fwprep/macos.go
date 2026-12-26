@@ -762,6 +762,7 @@ var macDisabledDaemons = map[string]bool{
 	"com.apple.metadata.mds.index":               true,
 	"com.apple.metadata.mds.scan":                true,
 	"com.apple.metadata.mds.spindump":            true,
+	"com.apple.metadata.mdwrite":                 true,
 	"com.apple.postfix.master":                   true,
 	"com.apple.postfix.newaliases":               true,
 	"com.apple.findmymacd":                       true,
@@ -939,7 +940,7 @@ func macJobProgram(job map[string]any) string {
 	return ""
 }
 
-const macLaunchdPruneVersion = "mac-16\n"
+const macLaunchdPruneVersion = "mac-17\n"
 
 // enableMacMenuBarHost enables the macOS 27 MenuBarAgent.  Its LaunchAgent carries a
 // feature-flag Disabled condition for MenuBarQFA; with the flag off launchd keeps the job

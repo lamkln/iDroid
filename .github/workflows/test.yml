@@ -262,7 +262,8 @@ jobs:
             app/src/dev/idroidcompleted/panel/NetworkSummary.java tests/host/NetworkSummaryTest.java \
             app/src/dev/idroidcompleted/panel/PhantomGuide.java tests/android/PhantomGuideTest.java \
             app/src/dev/idroidcompleted/panel/LockScreen.java tests/android/LockScreenTest.java \
-            app/src/dev/idroidcompleted/panel/CellularMapping.java tests/android/CellularMappingTest.java
+            app/src/dev/idroidcompleted/panel/CellularMapping.java tests/android/CellularMappingTest.java \
+            app/src/dev/idroidcompleted/panel/FolderStream.java tests/android/FolderStreamTest.java
           for cls in SileoBootstrapTest SileoDownloadTest PhoneDisplayTest AudioCatchUpTest PosterCacheTest IconCacheTest MacDesktopTest ScrollPacingTest MacKeyMapTest \
                      AudioIdlePolicyTest AlarmPairTest CountdownPairTest StopwatchPairTest \
                      ExternalTrackpadTest AvcProtocolTest BluetoothDiscoveryTest BluetoothAttributesTest \
@@ -275,7 +276,7 @@ jobs:
                      CameraSelectionTest CameraLensGeometryTest CameraFlashTest \
                      PenStateTest \
                      BootStatsTest GpuCacheKeyTest LocalSocketInputTest BootWaitTest CameraYuvTest CameraMeteringTest ExitSummaryTest HapticDetectorTest RichTapWorkerTest NetworkReportTest \
-                     UpdateSiteTest UpdateFeedTest UpdateVersionTest NetworkSummaryTest ThermalSnapshotTest MacKeyMapCharTest PhantomGuideTest LockScreenTest CellularMappingTest BluetoothSbcTest BluetoothRfcommTest PinTest; do
+                     UpdateSiteTest UpdateFeedTest UpdateVersionTest NetworkSummaryTest ThermalSnapshotTest MacKeyMapCharTest PhantomGuideTest LockScreenTest CellularMappingTest BluetoothSbcTest BluetoothRfcommTest PinTest FolderStreamTest; do
             java -cp build/host/java-classes "dev.idroidcompleted.panel.$cls"
           done
           # Against small stand-ins for Android's classes, which are kept out of the other tests.

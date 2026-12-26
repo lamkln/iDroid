@@ -229,13 +229,9 @@ final class AndroidFolder {
         try (InputStream source = resolver.openInputStream(DocumentsContract.buildDocumentUriUsingTree(tree, id))) {
             if (source == null) throw new FileNotFoundException();
             frame(out, result.toString().getBytes(StandardCharsets.UTF_8));
-            byte[] buffer = new byte[65536];
-            for (int n; (n = source.read(buffer)) != -1; ) {
+            FolderStream.copy(source, out, () -> {
                 if (!saved.equals(prefs(app).getString(device.name(), null))) throw new IOException("revoked");
-                out.writeInt(n);
-                out.write(buffer, 0, n);
-            }
-            out.writeInt(0);
+            });
         }
     }
 
