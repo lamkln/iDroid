@@ -292,6 +292,7 @@ const Entry kEntries[] = {
     // The package tree survives disabling Sileo. Only the boot option authorizes its service.
     {"kern.idroid.packages", {0}, [] { return i32(proc::g_sileo_enabled); }},
     {"kern.idroid.bluetooth", {0}, [] { return i32(bluetooth::socket_path != nullptr); }},
+    {"kern.idroid.panel_visible", {0}, [] { return i32(hostlink::panel_visible() ? 1 : 0); }},
     {"security.mac.sandbox.sentinel", {0}, [] { return str(".sb-00000000"); }},
 };
 constexpr int kCount = sizeof kEntries / sizeof kEntries[0];
@@ -383,6 +384,8 @@ constexpr char kIfCountName[] = "net.link.generic.system.ifcount";
 constexpr int kIfCountOid[] = {4, 18, 0, 1, 1};  // Darwin net/if_mib.h
 constexpr int kLocationDemandOid = 0x1ff7;  // net.idroid.location.demand (bypassing g_dyn)
 constexpr int kLocationWaitOid = 0x1ff9;  // net.idroid.location.wait (futex wait, bypassing g_dyn)
+// 0x1ff8 is cellular; panel_visible.wait takes the next free OID below demand.
+constexpr int kPanelVisibleWaitOid = 0x1ff6;  // kern.idroid.panel_visible.wait (futex wait, bypassing g_dyn)
 constexpr int kLocationOid = 0x1ffd;      // net.idroid.location (bypassing g_dyn)
 constexpr int kResolve4Oid = 0x1fff;  // net.idroid.resolve4 (bypassing g_dyn)
 constexpr int kProcCpuType = 0x1ffe;  // sysctl.proc_cputype, optionally followed by a guest PID
@@ -458,6 +461,7 @@ Sys cellular_value(const uint64_t* a) {
 constexpr char kLocationName[] = "net.idroid.location";
 constexpr char kLocationWaitName[] = "net.idroid.location.wait";
 constexpr char kLocationDemandName[] = "net.idroid.location.demand";
+constexpr char kPanelVisibleWaitName[] = "kern.idroid.panel_visible.wait";
 
 pthread_mutex_t g_location_reader_mu = PTHREAD_MUTEX_INITIALIZER;
 char g_location_reader_checked[sizeof g_exe_path];
@@ -469,6 +473,52 @@ __attribute__((constructor)) void register_location_reader_atfork() {
     g_location_reader_checked[0] = 0;
     g_location_reader_allowed = false;
   });
+}
+
+// kern.idroid.panel_visible.wait: blocks until panel attachment visibility changes past
+// seen_gen (or timeout_ms elapses) and returns {u32 generation, u32 visible}.
+Sys panel_visible_wait(const uint64_t* a, ThreadHost* th) {
+  struct __attribute__((packed)) Value {
+    uint32_t generation;
+    uint32_t visible;
+  } v{};
+  static_assert(sizeof v == 8);
+  uint32_t seen_gen = 0;
+  int32_t timeout_ms = -1;
+  if (a[4]) {
+    if (a[5] == 4) {
+      if (!copy_in(&seen_gen, a[4], 4)) return Sys::fail(d::EFAULT_);
+    } else if (a[5] == 8) {
+      uint32_t req[2] = {};
+      if (!copy_in(req, a[4], 8)) return Sys::fail(d::EFAULT_);
+      seen_gen = req[0];
+      timeout_ms = static_cast<int32_t>(req[1]);
+      if (timeout_ms < -1) return Sys::fail(d::EINVAL_);
+    } else {
+      return Sys::fail(d::EINVAL_);
+    }
+  }
+  bool vis = true;
+  uint32_t gen = 0;
+  if (!hostlink::wait_panel_visible(seen_gen, timeout_ms, &vis, &gen, th))
+    return Sys::fail(d::EAGAIN_);
+  v.generation = gen;
+  v.visible = vis ? 1u : 0u;
+  if (!a[3]) return a[2] ? Sys::fail(d::EFAULT_) : Sys::ok();
+  if (!a[2]) {
+    uint64_t sz = sizeof v;
+    return copy_out(a[3], &sz, sizeof sz) ? Sys::ok() : Sys::fail(d::EFAULT_);
+  }
+  uint64_t cap = 0;
+  if (!copy_in(&cap, a[3], sizeof cap)) return Sys::fail(d::EFAULT_);
+  if (cap < sizeof v) {
+    uint64_t sz = sizeof v;
+    if (!copy_out(a[3], &sz, sizeof sz)) return Sys::fail(d::EFAULT_);
+    return Sys::fail(d::ENOMEM_);
+  }
+  if (!copy_out(a[2], &v, sizeof v)) return Sys::fail(d::EFAULT_);
+  uint64_t sz = sizeof v;
+  return copy_out(a[3], &sz, sizeof sz) ? Sys::ok() : Sys::fail(d::EFAULT_);
 }
 
 // Whether this process's program may read net.idroid.location: its signature carries
@@ -856,6 +906,10 @@ Sys sysctl(Ctx& c, const uint64_t* a) {
       int oid = kLocationDemandOid;
       return reply_oid(&oid, sizeof oid);
     }
+    if (nl == sizeof(kPanelVisibleWaitName) - 1 && !memcmp(nm, kPanelVisibleWaitName, nl)) {
+      int oid = kPanelVisibleWaitOid;
+      return reply_oid(&oid, sizeof oid);
+    }
     const Entry* e = by_name(nm, nl);
     ILOG(kTrap, "  name2oid %.*s", static_cast<int>(nl), nm);
     if (!e && nl < sizeof g_dyn[0].name) {
@@ -895,6 +949,7 @@ Sys sysctl(Ctx& c, const uint64_t* a) {
   if (n == 1 && name[0] == kLocationOid) return location_value(a, false, c.th);
   if (n == 1 && name[0] == kLocationWaitOid) return location_value(a, true, c.th);
   if (n == 1 && name[0] == kLocationDemandOid) return location_demand(a);
+  if (n == 1 && name[0] == kPanelVisibleWaitOid) return panel_visible_wait(a, c.th);
   if (n == 1 && name[0] >= kDynBase && name[0] < kDynBase + g_ndyn) {
     Dyn& dv = g_dyn[name[0] - kDynBase];
     if (a[4]) {
@@ -954,6 +1009,8 @@ Sys sysctlbyname(Ctx& c, const uint64_t* a) {
     return location_value(a, true, c.th);
   if (a[1] == sizeof(kLocationDemandName) - 1 && !memcmp(nm, kLocationDemandName, a[1]))
     return location_demand(a);
+  if (a[1] == sizeof(kPanelVisibleWaitName) - 1 && !memcmp(nm, kPanelVisibleWaitName, a[1]))
+    return panel_visible_wait(a, c.th);
   const Entry* e = by_name(nm, a[1]);
   if (!e) {
     Dyn* dv = dyn_find(nm, a[1]);

@@ -10,8 +10,19 @@
 namespace idroid::plain_forms {
 
 struct Lacks {
-  bool address_pac, rcpc, cntpct;
+  bool address_pac, rcpc, rcpc2, cntpct;
 };
+
+// Zero-offset LDAPUR (opc=01) -> LDAR, STLUR (opc=00) -> STLR. Sign-extending LDAPUR forms
+// and non-zero offsets stay for the SIGILL path (isa_compat::rcpc2).
+inline uint32_t plain_rcpc2(uint32_t w) {
+  if ((w & 0x3f200c00u) != 0x19000000u || (w & 0x001ff000u) != 0) return 0;
+  const unsigned size = w >> 30;
+  const unsigned opc = (w >> 22) & 3u;
+  if ((size == 2 && opc == 3) || (size == 3 && opc >= 2) || opc >= 2) return 0;
+  const uint32_t base = opc == 0 ? 0x089ffc00u : 0x08dffc00u;  // STLR / LDAR
+  return base | (w & 0xc00003ffu);
+}
 
 // The plain form of w, which does what ikernel does for it in software where the address keys are
 // off (isa_compat.cpp), or 0 where it has none or is no such instruction: as plainPauth, plainLdapr
@@ -37,6 +48,9 @@ inline uint32_t plain_form(uint32_t w, Lacks lacks) {
     }
   }
   if (lacks.rcpc && (w & 0x3ffffc00u) == 0x38bfc000u) return 0x08dffc00u | (w & 0xc00003ffu);  // LDAPR: LDAR
+  if (lacks.rcpc2) {
+    if (const uint32_t p = plain_rcpc2(w)) return p;
+  }
   if (lacks.cntpct && (w & 0xffffffe0u) == 0xd53be020u) return 0xd53be040u | (w & 31u);         // CNTPCT_EL0: CNTVCT_EL0
   return 0;
 }
@@ -45,7 +59,8 @@ inline uint32_t plain_form(uint32_t w, Lacks lacks) {
 inline bool is_plain(uint32_t w) {
   return w == 0xd65f03c0u || w == 0xd503201fu || (w & 0xffdffc1fu) == 0xd61f0000u ||
          (w & 0xffc00000u) == 0xf9400000u || (w & 0xffe00000u) == 0xf8400000u ||
-         (w & 0x3ffffc00u) == 0x08dffc00u || (w & 0xffffffe0u) == 0xd53be040u;
+         (w & 0x3ffffc00u) == 0x08dffc00u || (w & 0x3ffffc00u) == 0x089ffc00u ||
+         (w & 0xffffffe0u) == 0xd53be040u;
 }
 
 // Protected by the caller's lock. Keep only complete instruction words.

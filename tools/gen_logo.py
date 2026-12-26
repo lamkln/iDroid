@@ -3,12 +3,12 @@
 # /// script
 # requires-python = ">=3.11"
 # ///
-"""Writes the project's picture, an Android robot (head, body and arms) with an apple on
+"""Writes the project's picture, an Android robot (head, body and arms) with a checkmark on
 its belly, in the forms it is used in:
 
   app/res/drawable/ic_launcher_foreground.xml   the launcher icon: the green robot, the
-                                                apple and the eyes white
-  app/res/drawable/ic_launcher_monochrome.xml   one colour for themed icons: the apple and
+                                                checkmark and the eyes white
+  app/res/drawable/ic_launcher_monochrome.xml   one colour for themed icons: the checkmark and
                                                 the eyes are holes
   assets/idroid-logo.svg                        the same picture for the web
   assets/idroid-boot.svg                        the app's boot animation for the web: an
@@ -16,8 +16,8 @@ its belly, in the forms it is used in:
                                                 runs in an <img>), in a loop
 
 The shapes, numbers and the story's timing are those of
-app/src/dev/idroid/panel/BootAnimation.java, in its units (the robot's body 168 wide,
-x = 0 its middle); change them there and here together.
+app/src/dev/idroidcompleted/panel/BootAnimation.java, in its units (the robot's body 168
+wide, x = 0 its middle); change them there and here together.
 
 usage: uv run tools/gen_logo.py      (from anywhere; writes into the repository)
 """
@@ -25,7 +25,7 @@ import math
 import os
 import re
 
-GREEN, WHITE = "#3DDC84", "#F5F5F7"
+GREEN, WHITE = "#34C878", "#F5F5F7"
 
 # The robot.
 HALF, BODY_TOP, BOTTOM, CORNER, HEAD_Y = 84, -44, 74, 34, -52
@@ -33,55 +33,17 @@ ARM_X, ARM, ARM_BOTTOM = 104, 24, 40
 EYE_X, EYE_Y, EYE = 37, -90, 8.8
 ANTENNA = ((40, -119), (56.4, -149.9))
 ANTENNA_WIDTH = 8.4
-# The apple, 200 wide around its own origin, clockwise from the dimple: (control, control,
-# end) of each cubic; the bite (x, y, radius); where and how large it is on the belly.
-START = (0, -58)
-APPLE = [
-    ((14, -58), (22, -84), (48, -84)),
-    ((80, -84), (100, -52), (100, -10)),
-    ((100, 38), (72, 96), (40, 96)),
-    ((26, 96), (14, 88), (0, 88)),
-    ((-14, 88), (-26, 96), (-40, 96)),
-    ((-72, 96), (-100, 38), (-100, -10)),   # up the left side: the bite starts in this one
-    ((-100, -52), (-80, -84), (-48, -84)),  # and ends in this one
-    ((-22, -84), (-14, -58), (0, -58)),
-]
-BITE = (-116, -8, 38)
-STALK = "M-4,-52C-5,-80 -11,-98 -21,-110L-10,-117C0,-100 5,-80 5,-52Z"
-LEAF = "M-1,-86C8,-106 32,-117 50,-113C43,-96 23,-80 -1,-86Z"  # from inside the stalk
-BELLY_X, BELLY_Y, APPLE_SCALE = 0, 22, 0.47
+# The completed checkmark on the belly, ~200 units across, in its own coordinates.
+CHECKMARK = "M-72,8L-28,52L80,-60L62,-78L-28,18L-90,-44Z"
+BELLY_X, BELLY_Y, MARK_SCALE = 0, 22, 0.47
 
 # In the icon's 108 x 108 canvas (the launcher shows its middle 72 x 72, masked): the
 # picture's middle (it reaches from -150 to 74) at the canvas's, 0.24 dp to a unit.
 UNIT, MIDDLE_Y = 0.24, -38
 
 
-def lerp(a, b, u):
-    return tuple(p + (q - p) * u for p, q in zip(a, b))
-
-
-def split(curve, t):
-    """The two halves of a cubic (four points) cut at t."""
-    p0, p1, p2, p3 = curve
-    a, b, c = lerp(p0, p1, t), lerp(p1, p2, t), lerp(p2, p3, t)
-    d, e = lerp(a, b, t), lerp(b, c, t)
-    f = lerp(d, e, t)
-    return (p0, a, d, f), (f, e, c, p3)
-
-
-def crossing(curve):
-    """Where the cubic crosses the bite's circle (it does once)."""
-    def outside(t):
-        x, y = split(curve, t)[0][3]
-        return math.hypot(x - BITE[0], y - BITE[1]) - BITE[2]
-    lo, hi = 0.0, 1.0
-    for _ in range(60):
-        mid = (lo + hi) / 2
-        if (outside(lo) > 0) == (outside(mid) > 0):
-            lo = mid
-        else:
-            hi = mid
-    return lo
+def checkmark():
+    return CHECKMARK
 
 
 def n(v):
@@ -90,26 +52,6 @@ def n(v):
 
 def cubic_to(curve):
     return "C" + " ".join(f"{n(x)},{n(y)}" for x, y in curve[1:])
-
-
-def apple():
-    """The apple's outline with the bite: an arc of the bite's circle between its two crossings."""
-    out = [f"M{n(START[0])},{n(START[1])}"]
-    at = START
-    for i, (c1, c2, end) in enumerate(APPLE):
-        curve = (at, c1, c2, end)
-        if i == 5:
-            before, _ = split(curve, crossing(curve))
-            out.append(cubic_to(before))
-        elif i == 6:
-            _, after = split(curve, crossing(curve))
-            r = n(BITE[2])
-            out.append(f"A{r},{r} 0 0 0 {n(after[0][0])},{n(after[0][1])}")
-            out.append(cubic_to(after))
-        else:
-            out.append(cubic_to(curve))
-        at = end
-    return "".join(out) + "Z"
 
 
 def circle(x, y, r):
@@ -145,7 +87,7 @@ def on_belly(lines):
     """A group that puts paths in the apple's units onto the robot's belly."""
     inner = "\n".join("            " + line for line in lines)
     return (f'<group android:translateX="{n(BELLY_X)}" android:translateY="{n(BELLY_Y)}"'
-            f' android:scaleX="{APPLE_SCALE}" android:scaleY="{APPLE_SCALE}">\n{inner}\n        </group>')
+            f' android:scaleX="{MARK_SCALE}" android:scaleY="{MARK_SCALE}">\n{inner}\n        </group>')
 
 
 def drawable(what, lines):
@@ -169,17 +111,17 @@ def drawable(what, lines):
 
 
 def placed(data):
-    """Path data in the apple's units, in the robot's (absolute commands M L C A Z only)."""
+    """Path data in the mark's units, in the robot's (absolute commands M L C A Z only)."""
     out = []
     for cmd, args in re.findall(r"([MLCAZ])([^MLCAZ]*)", data):
         v = [float(x) for x in re.findall(r"-?\d*\.?\d+", args)]
         if cmd == "A":
-            out.append(f"A{n(v[0] * APPLE_SCALE)},{n(v[1] * APPLE_SCALE)} {n(v[2])} {int(v[3])} {int(v[4])} "
-                       f"{n(v[5] * APPLE_SCALE + BELLY_X)},{n(v[6] * APPLE_SCALE + BELLY_Y)}")
+            out.append(f"A{n(v[0] * MARK_SCALE)},{n(v[1] * MARK_SCALE)} {n(v[2])} {int(v[3])} {int(v[4])} "
+                       f"{n(v[5] * MARK_SCALE + BELLY_X)},{n(v[6] * MARK_SCALE + BELLY_Y)}")
         elif cmd == "Z":
             out.append("Z")
         else:
-            pts = [(v[k] * APPLE_SCALE + BELLY_X, v[k + 1] * APPLE_SCALE + BELLY_Y) for k in range(0, len(v), 2)]
+            pts = [(v[k] * MARK_SCALE + BELLY_X, v[k + 1] * MARK_SCALE + BELLY_Y) for k in range(0, len(v), 2)]
             out.append(cmd + " ".join(f"{n(x)},{n(y)}" for x, y in pts))
     return "".join(out)
 
@@ -189,7 +131,7 @@ def placed(data):
 BLACK = "#000000"
 CREDIT = ("The Android robot is reproduced or modified from work created and shared by Google and used "
           "according to terms described in the Creative Commons 3.0 Attribution License. "
-          "The apple is the iDroid project's own drawing.")
+          "The checkmark on the belly is iDroid Completed's own drawing.")
 # The frame is 400 x 400 units with rounded corners. At rest the robot is in its middle;
 # while the apple is outside the robot the frame looks higher, where the apple is.
 FRAME, FRAME_CORNER, REST_Y, ACTION_Y = 400, 44, 38, 102
@@ -275,7 +217,7 @@ def approach(t):
         x = v * v * x0 + 2 * u * v * OVER_X + u * u * BELLY_X
         y = v * v * y0 + 2 * u * v * OVER_Y + u * u * BELLY_Y
         turn = -24 * math.sin(math.pi * u)
-    return (x, y), turn, APPLE_SCALE
+    return (x, y), turn, MARK_SCALE
 
 
 def lid(t):
@@ -317,7 +259,7 @@ TRACKS = {  # what moves: its value at a time (a number or a tuple) and how far 
     "eyes": (lambda t: (1, eyes_open(t)), 0.01),
     "left-arm": (left_arm, 0.15),
     "right-arm": (lambda t: ARMS_UP * back_out(seg(t, OPEN, OPENED)) * (1 - smooth(seg(t, SHUT, SHUT_END + 0.25))), 0.15),
-    "belly-scale": (lambda t: mix(0.7, 1, back_out(seg(t, SHOW, SHOWN))) * APPLE_SCALE, 0.002),
+    "belly-scale": (lambda t: mix(0.7, 1, back_out(seg(t, SHOW, SHOWN))) * MARK_SCALE, 0.002),
     "belly-opacity": (belly_opacity, 0.004),
 }
 
@@ -362,8 +304,8 @@ def svg_fill(colour, data):
     return f'<path fill="{colour}" d="{data}"/>'
 
 
-def apple_svg():
-    return svg_fill(WHITE, apple() + STALK + LEAF)
+def mark_svg():
+    return svg_fill(WHITE, checkmark())
 
 
 def antennae_svg():
@@ -383,11 +325,11 @@ def svg(label, body):
 
 
 def logo_svg():
-    return svg("iDroid: an Android robot with an apple on its belly", f"""<g transform="translate(0 {REST_Y})">
+    return svg("iDroid Completed: an Android robot with a checkmark on its belly", f"""<g transform="translate(0 {REST_Y})">
 {antennae_svg()}
 {svg_fill(GREEN, HEAD + BODY + ARMS)}
 {svg_fill(WHITE, EYES)}
-<g transform="translate({n(BELLY_X)} {n(BELLY_Y)}) scale({APPLE_SCALE})">{apple_svg()}</g>
+<g transform="translate({n(BELLY_X)} {n(BELLY_Y)}) scale({MARK_SCALE})">{mark_svg()}</g>
 </g>""")
 
 
@@ -397,11 +339,11 @@ def boot_svg():
         pivot = (side * ARM_X, BODY_TOP + ARM / 2)
         track = "left-arm" if side < 0 else "right-arm"
         return f'<path fill="{GREEN}" d="{arm(side)}">{animate(track, kind="rotate", wrap=lambda v: (-side * v[0],) + pivot)}</path>'
-    return svg("iDroid boot animation: an Android robot catches an apple and swallows it", f"""<g>{animate("fade", "opacity")}
+    return svg("iDroid Completed boot animation: an Android robot catches a checkmark and swallows it", f"""<g>{animate("fade", "opacity")}
 <g transform="translate(0 {REST_Y})">{animate("pan", kind="translate")}
 <g opacity="0">{animate("approach-opacity", "opacity")}
 <g>{animate("approach-at", kind="translate")}<g>{animate("approach-turn", kind="rotate")}<g>{animate("approach-scale", kind="scale")}
-{apple_svg()}
+{mark_svg()}
 </g></g></g></g>
 <g>{animate("robot-opacity", "opacity")}
 <g transform="translate(0 {BOTTOM})"><g>{animate("robot-scale", kind="scale")}<g transform="translate(0 {-BOTTOM})">
@@ -415,8 +357,8 @@ def boot_svg():
 {svg_fill(GREEN, BODY)}
 {arm_svg(-1)}
 {arm_svg(1)}
-<g transform="translate({n(BELLY_X)} {n(BELLY_Y)})">{animate("belly-opacity", "opacity")}<g transform="scale({APPLE_SCALE})">{animate("belly-scale", kind="scale")}
-{apple_svg()}
+<g transform="translate({n(BELLY_X)} {n(BELLY_Y)})">{animate("belly-opacity", "opacity")}<g transform="scale({MARK_SCALE})">{animate("belly-scale", kind="scale")}
+{mark_svg()}
 </g></g>
 </g></g></g>
 </g>
@@ -435,14 +377,14 @@ def main():
     with open(f"{out}/ic_launcher_foreground.xml", "w") as f:
         f.write(drawable("in its colours", [
             stroke(GREEN, ANTENNAE), fill(GREEN, HEAD), fill(WHITE, EYES), fill(GREEN, BODY), fill(GREEN, ARMS),
-            on_belly([fill(WHITE, apple()), fill(WHITE, STALK), fill(WHITE, LEAF)]),
+            on_belly([fill(WHITE, checkmark())]),
         ]))
-    # One colour: what is white above is a hole here. The apple's parts go into the body's
-    # path as holes, so they are written in the robot's units.
+    # One colour: what is white above is a hole here. The checkmark goes into the body's
+    # path as a hole, so it is written in the robot's units.
     with open(f"{out}/ic_launcher_monochrome.xml", "w") as f:
         f.write(drawable("in one colour", [
             stroke(WHITE, ANTENNAE), fill(WHITE, HEAD + EYES, True), fill(WHITE, ARMS),
-            fill(WHITE, BODY + placed(apple()) + placed(STALK) + placed(LEAF), True),
+            fill(WHITE, BODY + placed(checkmark()), True),
         ]))
 
 

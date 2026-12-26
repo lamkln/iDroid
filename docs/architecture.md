@@ -27,11 +27,13 @@ app and links are structured, and where everything lives in the repository.
   pointer-authentication keys switched off, so signed pointers behave as plain pointers.
   CPUs with PAuth need Linux 5.13+ or a kernel with PAC key control backported, such as
   Android 5.10 GKI. The minimum without PAuth is Linux 4.19. Where a processor lacks
-  Armv8.3 features (RCpc, JSCVT, PAuth), authenticated branches and loads
-  are rewritten to plain forms (and `LDAPR` to `LDAR` when RCpc is absent); remaining
-  unsupported instructions trap and are handled in software by `ikernel` (`isa_compat.cpp`,
-  experimental). A shared-cache `pacga` that traps is rewritten to a branch into a stub
-  that computes the same keyed code without a signal ([pacga.md](pacga.md)).
+  Armv8.3+ features (RCpc, RCpc2, JSCVT, PAuth, FRINTTS), authenticated branches and loads
+  are rewritten to plain forms where a one-instruction form exists (`LDAPR` → `LDAR` without
+  RCpc; zero-offset `LDAPUR`/`STLUR` → `LDAR`/`STLR` without RCpc2); remaining unsupported
+  instructions trap and are handled in software by `ikernel` (`isa_compat.cpp`). A shared-cache
+  `pacga` that traps is rewritten to a branch into a stub that computes the same keyed code
+  without a signal ([pacga.md](pacga.md)). LSE atomics are not emulated. See
+  [idroid-completed-status.md](idroid-completed-status.md) for the AOT vs SIGILL inventory.
 - **Hardware is described, not emulated.** The IOKit registry is generated from the phone's
   own device tree (`fwprep registry`). Without GPU acceleration, the display is a
   framebuffer service that Core Animation's software renderer draws into; touch, buttons,
@@ -241,7 +243,7 @@ benchmarking, and [docs/gpu/README.md](gpu/README.md) for driver workaround deep
 
 ## The Android app (`app/`)
 
-`app/` (package `dev.idroid.panel`, plain Java + JNI, built without Gradle via
+`app/` (package `dev.idroidcompleted.panel`, plain Java + JNI, built without Gradle via
 `scripts/build-apk.sh`):
 
 - **Display & input (`PanelView.java`, `DisplayLink.java`, `PanelLink.java`, `OrientationLockSync.java`).** Shows the
@@ -908,7 +910,7 @@ and malformed names. A standalone guest does not run the system daemons.
 | `guest/panel/` | Core Motion plugin that publishes Android sensor samples to iOS (`idroid-sensors.dylib`), and what SpringBoard draws on a screen that no iPhone has: the status bar and Dynamic Island in line with the camera hole, the Home Screen's layout and icon editing (`idroid-status-bar.dylib`) (`scripts/build-installer.sh`) |
 | `guest/share/` | IPA share sheet, Install app, and read-only Android folder in Files (`scripts/build-installer.sh`) |
 | `gpu/` | hardware rendering: `gpu-host`, patches to `reims-vgpu` and `metal2vulkan`, Metal bundle compat stubs, device records, tests & perf scripts ([gpu/README.md](../gpu/README.md)) |
-| `app/` | the Android app (`dev.idroid.panel`, plain Java + JNI) |
+| `app/` | the Android app (`dev.idroidcompleted.panel`, plain Java + JNI) |
 | `scripts/` | build, run, boot, demo, test, and symbolication scripts; `device.sh` defines `IDROID_TARGET` (`shell`, `app` or `local`) |
 | `tests/guest/` | self-checking test programs that run as iOS processes (built with the iOS SDK, `arm64e`) |
 | `tests/host/` | tests of `ikernel`'s own parts, run on the device |

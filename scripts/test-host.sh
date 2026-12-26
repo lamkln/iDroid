@@ -78,6 +78,7 @@ HOST_TESTS="
   bluetoothtest
   bluetoothaudiotest
   audiolinktest
+  panelvistest
   torchtest
   wifitest
   fileporttest
@@ -127,6 +128,7 @@ HOST_TESTS="
   carplaytouchtest
   videosurfacetest
   plainformtest
+  isafptestest
   isacompattest
   rcpc2test
   panelreadtest
@@ -273,6 +275,7 @@ if [ -x "$CXX" ]; then
   link_test bundletest     tests/host/bundletest.cpp "$OBJ/darwin.o" "$OBJ/path.o" "$OBJ/log.o"
   link_test fileporttest   -Wl,-z,separate-code tests/host/fileporttest.cpp "$OBJ/fileport.o" "$OBJ/ipc.o" "$OBJ/shm.o" "$OBJ/counter.o" "$OBJ/log.o"
   link_test audiolinktest  tests/host/audiolinktest.cpp "$OBJ/hostlink.o"
+  link_test panelvistest   tests/host/panelvistest.cpp "$OBJ/hostlink.o" "$OBJ/shm.o" "$OBJ/counter.o"
   link_test torchtest      -Wl,-z,separate-code tests/host/torchtest.cpp "$OBJ/torch.o" "$OBJ/hostlink.o" "$OBJ/shm.o" "$OBJ/counter.o"
   link_test wifitest       -Wl,-z,separate-code tests/host/wifitest.cpp "$OBJ/wifi.o" "$OBJ/hostlink.o" "$OBJ/shm.o" "$OBJ/counter.o"
   link_test sensorstest    tests/host/sensorstest.cpp "$OBJ/sensors.o" "$OBJ/shm.o" "$OBJ/counter.o"
@@ -322,6 +325,7 @@ if [ -x "$CXX" ]; then
   link_test carplaytouchtest tests/host/carplaytouchtest.cpp
   link_test videosurfacetest tests/host/videosurfacetest.cpp kernel/bsd.cpp "$OBJ/log.o"
   link_test plainformtest  tests/host/plainformtest.cpp
+  link_test isafptestest     tests/host/isafptestest.cpp
   link_test isacompattest  -Wl,--wrap=getauxval tests/host/isacompattest.cpp kernel/isa_compat.cpp kernel/entry.S kernel/pacga.cpp
   link_test rcpc2test      -Wl,--wrap=getauxval tests/host/rcpc2test.cpp kernel/isa_compat.cpp kernel/entry.S kernel/pacga.cpp
   link_test panelreadtest  tests/host/panelreadtest.cpp
@@ -588,6 +592,10 @@ if [ "$TARGET" = local ] && [ ! -x build/host/plainformtest ]; then
   "${CXX_HOST:-c++}" -std=gnu++20 -O2 -fno-exceptions -fno-rtti \
     tests/host/plainformtest.cpp -o build/host/plainformtest
 fi
+if [ "$TARGET" = local ] && [ ! -x build/host/isafptestest ]; then
+  "${CXX_HOST:-c++}" -std=gnu++20 -O2 -fno-exceptions -fno-rtti \
+    tests/host/isafptestest.cpp -o build/host/isafptestest
+fi
 if [ "$TARGET" = local ] && [ ! -x build/host/panelreadtest ]; then
   "${CXX_HOST:-c++}" -std=gnu++20 -O2 -fno-exceptions -fno-rtti \
     tests/host/panelreadtest.cpp -o build/host/panelreadtest
@@ -612,6 +620,11 @@ if [ "$TARGET" = local ] && [ ! -x build/host/audiolinktest ]; then
     "${CXX_HOST:-c++}" -std=gnu++20 -O2 -fno-exceptions -fno-rtti -pthread \
       -ffunction-sections -fdata-sections -Wl,--gc-sections \
       tests/host/audiolinktest.cpp kernel/hostlink.cpp -o build/host/audiolinktest
+fi
+if [ "$TARGET" = local ] && [ ! -x build/host/panelvistest ]; then
+  "${CXX_HOST:-c++}" -std=gnu++20 -O2 -fno-exceptions -fno-rtti -pthread \
+    -ffunction-sections -fdata-sections -Wl,--gc-sections \
+    tests/host/panelvistest.cpp kernel/hostlink.cpp kernel/shm.cpp kernel/counter.cpp -o build/host/panelvistest
 fi
 if [ "$TARGET" = local ] && [ ! -x build/host/wifitest ]; then
   "${CXX_HOST:-c++}" -std=gnu++20 -O2 -fno-exceptions -fno-rtti -pthread \

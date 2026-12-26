@@ -1,33 +1,38 @@
 <p align="center">
-  <img src="assets/idroid-logo.svg" alt="iDroid" width="96" height="96">
+  <img src="assets/idroid-logo.svg" alt="iDroid Completed" width="96" height="96">
 </p>
 
-<h1 align="center">iDroid</h1>
+<h1 align="center">iDroid Completed</h1>
 
 <p align="center">
-  Run unmodified iOS natively on Android, inside an ordinary app.<br>
-  Or iPadOS, macOS, watchOS, tvOS.<br>
+  A GPL-3.0-or-later fork of <a href="https://github.com/tiann/iDroid">tiann/iDroid</a> (upstream iDroid by weishu).<br>
+  Runs unmodified iOS natively on Android, inside an ordinary app — plus iPadOS, macOS, watchOS, tvOS.<br>
   No flashing. No root. No CPU emulation.
 </p>
 
 <p align="center">
-  <a href="https://idroid.run/">Website</a> ·
-  <a href="https://github.com/tiann/iDroid/releases/latest">Download APK</a> ·
-  <a href="https://youtube.com/shorts/Af5EwiU-crM">Demo Video</a> ·
-  <a href="KNOWN-ISSUES.md">Known Issues</a> ·
-  <a href="https://github.com/tiann/iDroid/discussions">Discussions</a>
+  <a href="https://github.com/lamkln/iDroid">This fork on GitHub</a> ·
+  <a href="https://github.com/tiann/iDroid">Upstream project</a> ·
+  <a href="https://github.com/lamkln/iDroid/releases">Releases (fork)</a> ·
+  <a href="KNOWN-ISSUES.md">Known Issues</a>
 </p>
 
 ---
 
-iDroid runs an unmodified iOS system on Android — up to the Home Screen and apps — natively
-on your phone's arm64 CPU, inside an ordinary app, without root or flashing. There is no CPU
-emulation and no hypervisor: a small program, `ikernel`, stands in for Apple's XNU kernel.
-Apple's other systems are built on the same kernel, so iDroid runs them too: see
-[Supported systems](#supported-systems).
+**iDroid Completed** is a fork of [tiann/iDroid](https://github.com/tiann/iDroid), the upstream
+iDroid project started by weishu, under the same **GPL-3.0-or-later** license. It is a distinct
+app (`dev.idroidcompleted.panel`) with its own name and logo; it is not the upstream release.
 
-> **Work in progress.** Expect rough edges and missing features. iDroid contains no Apple
-> software: the app downloads the firmware directly from Apple's servers onto your device.
+Like upstream iDroid, it runs an unmodified iOS system on Android — up to the Home Screen and apps
+— natively on your phone's arm64 CPU, inside an ordinary app, without root or flashing. There is
+no CPU emulation and no hypervisor: a small program, `ikernel`, stands in for Apple's XNU kernel.
+Apple's other systems are built on the same kernel. See [Supported systems](#supported-systems).
+
+> **Work in progress.** Expect rough edges and missing features. Neither this fork nor upstream
+> iDroid contains Apple software: the app downloads firmware from Apple's servers onto your device.
+> This fork does not claim that iOS support is "complete." See
+> [docs/idroid-completed-status.md](docs/idroid-completed-status.md) for what this fork changed
+> and what remains open.
 
 ## Demo
 
@@ -246,11 +251,13 @@ Want to build iDroid from source, inspect how it works, or contribute?
 | [gpu/README.md](gpu/README.md) | Hardware rendering, GPU build, tests, and frame-rate benchmarks |
 | [docs/gpu/README.md](docs/gpu/README.md) | GPU engineering notes and driver workarounds |
 | [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | Known issues, device requirements, and GPU support status |
+| [docs/idroid-completed-status.md](docs/idroid-completed-status.md) | This fork: what changed, what was verified, what remains open |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Licensing rules, DCO sign-off, and clean-room policy |
+| [TRADEMARKS.md](TRADEMARKS.md) | This fork's name/package/logo vs upstream iDroid trademarks |
 
 ## Legal
 
-iDroid is an independent project, not affiliated with or endorsed by Apple or Google.
+iDroid Completed is an independent fork of iDroid, not affiliated with or endorsed by Apple or Google.
 iOS, iPhone, iPad, iPadOS, Mac, macOS, Apple Watch, watchOS, Apple TV and tvOS are trademarks
 of Apple Inc.; Android is a trademark of Google LLC.
 

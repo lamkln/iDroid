@@ -14,8 +14,8 @@
     <string name="back">戻る</string>
     <string name="retry">再確認</string>
 
-    <string name="welcome_title">iDroid へようこそ</string>
-    <string name="welcome_body">iDroid は、iPhone のオペレーティングシステムである iOS をこのアプリ内で実行します。</string>
+    <string name="welcome_title">iDroid Completed へようこそ</string>
+    <string name="welcome_body">iDroid Completed は、iPhone のオペレーティングシステムである iOS をこのアプリ内で実行します。</string>
     <string name="welcome_note">ファームウェアは Apple のサーバーからダウンロードされ、初回のみ準備処理を行います（処理中はアプリを閉じても構いません）。これは Apple のソフトウェアであり、ダウンロードすることで Apple のライセンス条件に従って使用することに同意したものとみなされます。</string>
     <string name="welcome_start">始める</string>
     <string name="welcome_choose">実行するシステムを選択してください。他のシステムは後で「設定」から追加できます。</string>

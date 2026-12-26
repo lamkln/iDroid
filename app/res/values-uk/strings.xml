@@ -15,8 +15,8 @@
     <string name="back">Назад</string>
     <string name="retry">Перевірити ще раз</string>
 
-    <string name="welcome_title">Ласкаво просимо до iDroid</string>
-    <string name="welcome_body">iDroid запускає iOS, операційну систему для iPhone, усередині цього застосунку.</string>
+    <string name="welcome_title">Ласкаво просимо до iDroid Completed</string>
+    <string name="welcome_body">iDroid Completed запускає iOS, операційну систему для iPhone, усередині цього застосунку.</string>
     <string name="welcome_note">Прошивка завантажується із серверів Apple і готується один раз; тим часом ви можете залишити застосунок. Це програмне забезпечення Apple: завантажуючи його, ви погоджуєтеся використовувати його згідно з ліцензією Apple.</string>
     <string name="welcome_start">Почати</string>
     <string name="welcome_choose">Виберіть, що запускати. Інші системи можна додати пізніше в Налаштуваннях.</string>

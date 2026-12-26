@@ -14,8 +14,8 @@
     <string name="back">Retour</string>
     <string name="retry">Vérifier à nouveau</string>
 
-    <string name="welcome_title">Bienvenue dans iDroid</string>
-    <string name="welcome_body">iDroid exécute iOS, le système d’exploitation de l’iPhone, dans cette app.</string>
+    <string name="welcome_title">Bienvenue dans iDroid Completed</string>
+    <string name="welcome_body">iDroid Completed exécute iOS, le système d’exploitation de l’iPhone, dans cette app.</string>
     <string name="welcome_note">Le firmware est téléchargé depuis les serveurs d’Apple et préparé une fois ; tu peux quitter l’app pendant ce temps. C’est le logiciel d’Apple : en le téléchargeant, tu acceptes de l’utiliser sous la licence d’Apple.</string>
     <string name="welcome_start">Commencer</string>
     <string name="welcome_choose">Choisis ce que tu veux exécuter. Les autres peuvent être ajoutés plus tard, dans les paramètres.</string>

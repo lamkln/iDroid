@@ -19,21 +19,29 @@ from pathlib import Path
 
 # name: (mask, value, what a native Armv8.0 host must do)
 CLASSES = {
-    "LSE ld<op>/swp":      (0x3F208C00, 0x38200000, "needs LSE (v8.1)"),
-    "LSE cas":             (0x3FA07C00, 0x08A07C00, "needs LSE (v8.1)"),
-    "LSE casp":            (0xBFA07C00, 0x08207C00, "needs LSE (v8.1)"),
-    "ldapr":               (0x3FFFFC00, 0x38BFC000, "v8.3, 1:1 -> ldar"),
-    "ldapur/stlur":        (0x3F200C00, 0x19000000, "v8.4"),
-    "pac/aut/xpac (dp1)":  (0xFFFFC000, 0xDAC10000, "v8.3, 1:1 -> nop"),
-    "pacga":               (0xFFE0FC00, 0x9AC03000, "v8.3, 1:1 -> eor"),
-    "br/blr/ret *A*":      (0xFE9FF800, 0xD61F0800, "v8.3, 1:1 -> br/blr/ret"),
-    "ldraa/ldrab":         (0xFF200400, 0xF8200400, "v8.3, ldr if offset fits"),
-    "fjcvtzs":             (0xFFFFFC00, 0x1E7E0000, "v8.3, multi-instruction"),
+    # LSE atomics: bit21=1, bits11:10=00; SWP has o3 (bit15)=1 and opc (14:12)=000.
+    # Bits 14:12 are in the SWP mask so LDAPR (those bits = 100) is not counted as SWP.
+    "LSE ld<op>":          (0x3F208C00, 0x38200000, "needs LSE (v8.1); not emulated"),
+    "LSE swp":             (0x3F20FC00, 0x38208000, "needs LSE (v8.1); not emulated"),
+    "LSE cas":             (0x3FA07C00, 0x08A07C00, "needs LSE (v8.1); not emulated"),
+    "LSE casp":            (0xBFA07C00, 0x08207C00, "needs LSE (v8.1); not emulated"),
+    "ldapr":               (0x3FFFFC00, 0x38BFC000, "v8.3, AOT/SIGILL -> ldar"),
+    "ldapur/stlur":        (0x3F200C00, 0x19000000, "v8.4 RCpc2; AOT zero-off / SIGILL"),
+    "pac/aut (dp1)":       (0xFFFFE000, 0xDAC10000, "v8.3, AOT/SIGILL -> nop"),
+    "pac/aut zero":        (0xFFFFE000, 0xDAC12000, "v8.3, AOT/SIGILL -> nop"),
+    "xpaci/xpacd":         (0xFFFFFBE0, 0xDAC143E0, "v8.3, AOT/SIGILL -> nop"),
+    "pacga":               (0xFFE0FC00, 0x9AC03000, "v8.3, soft stubs / SIGILL"),
+    "br/blr/ret *A*":      (0xFE9FF800, 0xD61F0800, "v8.3, AOT/SIGILL -> br/blr/ret"),
+    "ldraa/ldrab":         (0xFF200400, 0xF8200400, "v8.3, AOT ldr if offset fits"),
+    "fjcvtzs":             (0xFFFFFC00, 0x1E7E0000, "v8.3, SIGILL emulate"),
+    "frintts":             (0xFFBE7C00, 0x1E284000, "v8.5, SIGILL emulate"),
+    "sha3 eor3":           (0xFFE0FC00, 0xCE000000, "v8.2 Crypto, SIGILL (partial)"),
     "fp16 scalar (approx)":(0xFFE00000, 0x1EE00000, "v8.2 FP16"),
     "sdot/udot vector":    (0x9FE0FC00, 0x0E809400, "v8.2 DotProd"),
     "mrs tpidrro_el0":     (0xFFFFFFE0, 0xD53BD060, "1:1 rewrite (Linux keeps 0)"),
     "svc #0x80":           (0xFFFFFFFF, 0xD4001001, "trap (seccomp) or rewrite"),
     "hint pac (paciasp..)":(0xFFFFFD1F, 0xD503211F, "nop on v8.0: free"),
+    "sb":                  (0xFFFFFFFF, 0xD50330FF, "v8.5, SIGILL -> DSB+ISB"),
 }
 MRS_MASK, MRS_VAL = 0xFFF00000, 0xD5300000  # mrs Xt, S3_op1_Cn_Cm_op2
 

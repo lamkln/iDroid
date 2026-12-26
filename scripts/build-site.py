@@ -51,7 +51,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "site"
 BASE = "https://idroid.run"
-REPO = "tiann/iDroid"
+REPO = "lamkln/iDroid"
 
 LANGS = ("en", "zh")
 OTHER = {"en": "zh", "zh": "en"}
@@ -59,8 +59,8 @@ HTML_LANG = {"en": "en", "zh": "zh-Hans"}
 OG_LOCALE = {"en": "en_US", "zh": "zh_CN"}
 OG_IMAGE = {"en": "/og.jpg", "zh": "/og-zh.jpg"}
 OG_ALT = {
-    "en": "iDroid: Run iOS on Android, and iPadOS, macOS, watchOS and tvOS too. No flashing, no root, no emulation, open source.",
-    "zh": "iDroid：在安卓上运行 iOS，还有 iPadOS、macOS、watchOS 和 tvOS。不刷机、不 root、没有模拟器、开源。",
+    "en": "iDroid Completed: a GPL fork of upstream iDroid; run iOS on Android, and iPadOS, macOS, watchOS and tvOS too.",
+    "zh": "iDroid Completed：基于上游 iDroid 的 GPL 分支；在安卓上运行 iOS，还有 iPadOS、macOS、watchOS 和 tvOS。",
 }
 HOME = {"en": "Home", "zh": "首页"}
 RELEASES = {"en": "Releases", "zh": "版本"}
@@ -214,7 +214,7 @@ def head(page, lang, title, description):
         f'<meta property="og:url" content="{url}">',
         f'<meta property="og:title" content="{t}">',
         f'<meta property="og:description" content="{d}">',
-        '<meta property="og:site_name" content="iDroid">',
+        '<meta property="og:site_name" content="iDroid Completed">',
         f'<meta property="og:locale" content="{OG_LOCALE[lang]}">',
     ]
     if both:
@@ -229,7 +229,7 @@ def head(page, lang, title, description):
         f'<meta name="twitter:description" content="{d}">',
         f'<meta name="twitter:image" content="{image}">',
         '<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">',
-        '<link rel="alternate" type="text/plain" href="https://idroid.run/llms.txt" title="iDroid for language models (llms.txt)">',
+        '<link rel="alternate" type="text/plain" href="https://idroid.run/llms.txt" title="iDroid Completed for language models (llms.txt)">',
     ]
     if both:
         # A reader of Chinese comes to the Chinese page: by the language they chose here before,
@@ -386,14 +386,14 @@ def releases(raw):
 def release_source(r, lang):
     v = r["version"]
     if lang == "en":
-        title = f"iDroid {v}: what's new"
-        desc = (f"What changed in iDroid {v}, released on {day(r['date'], 'en')}: new features, fixes and "
+        title = f"iDroid Completed {v}: what's new"
+        desc = (f"What changed in iDroid Completed {v}, released on {day(r['date'], 'en')}: new features, fixes and "
                 "known issues, and the APK to download.")
         bar = [day(r["date"], "en")]
         get, gh = "Download the APK", "On GitHub"
     else:
-        title = f"iDroid {v} 更新说明"
-        desc = f"iDroid {v}（{day(r['date'], 'zh')}发布）的新功能、修复和已知问题，以及 APK 下载。"
+        title = f"iDroid Completed {v} 更新说明"
+        desc = f"iDroid Completed {v}（{day(r['date'], 'zh')}发布）的新功能、修复和已知问题，以及 APK 下载。"
         bar = [day(r["date"], "zh")]
         get, gh = "下载 APK", "在 GitHub 上查看"
     if r["apk"]:
@@ -412,7 +412,7 @@ def release_source(r, lang):
 <main class="page">
   <div class="wrap">
     <!--#crumbs-->
-    <h1>iDroid {html.escape(v)}</h1>
+    <h1>iDroid Completed {html.escape(v)}</h1>
     <p class="relbar">{"".join(f"<span>{b}</span>" for b in bar)}</p>
     <div class="notes">
 {r["notes"][lang]}
@@ -431,15 +431,15 @@ def releases_index_source(rels):
         for r in rels:
             size = f' · {r["apk"]["size"] / 1e6:.0f} MB' if r["apk"] else ""
             only_en = " · 仅英文" if lang == "zh" and not r["notes"]["zh"] else ""
-            rows.append(f'<li><a href="/releases/{r["version"]}/">iDroid {html.escape(r["version"])}</a>'
+            rows.append(f'<li><a href="/releases/{r["version"]}/">iDroid Completed {html.escape(r["version"])}</a>'
                         f'<span class="muted">{day(r["date"], lang)}{size}{only_en}</span></li>')
         return "\n".join(rows)
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <!--#head-->
-<title><span class="en">iDroid releases: what's new in each version</span><span class="zh">iDroid 各版本更新说明</span></title>
-<meta name="description" content="Every release of iDroid, newest first, with its notes: what is new, what was fixed and what is known not to work." data-zh-content="iDroid 的所有版本，从新到旧，每个版本都有更新说明：新功能、修复和已知问题。">
+<title><span class="en">iDroid Completed releases: what's new in each version</span><span class="zh">iDroid Completed 各版本更新说明</span></title>
+<meta name="description" content="Every release of iDroid Completed, newest first, with its notes: what is new, what was fixed and what is known not to work." data-zh-content="iDroid Completed 的所有版本，从新到旧，每个版本都有更新说明：新功能、修复和已知问题。">
 </head>
 <body>
 <!--#nav-->
@@ -447,7 +447,7 @@ def releases_index_source(rels):
   <div class="wrap">
     <!--#crumbs-->
     <h1><span class="en">Releases</span><span class="zh">版本</span></h1>
-    <p class="lede"><span class="en">Each version's notes, newest first. A new version installs over the one before and keeps the iOS system. Between releases, every change is built as a <a href="https://github.com/tiann/iDroid/releases/tag/beta">beta</a>, untested; Settings → About and updates offers it.</span><span class="zh">各版本的更新说明，从新到旧。新版本可以覆盖安装在旧版本上，iOS 系统会保留。两个版本之间，每次改动都会构建一个未经测试的<a href="https://github.com/tiann/iDroid/releases/tag/beta">测试版</a>，可以在 设置 → 关于与更新 中开启。</span></p>
+    <p class="lede"><span class="en">Each version's notes, newest first. A new version installs over the one before and keeps the iOS system. Between releases, every change is built as a <a href="https://github.com/lamkln/iDroid/releases/tag/beta">beta</a>, untested; Settings → About and updates offers it.</span><span class="zh">各版本的更新说明，从新到旧。新版本可以覆盖安装在旧版本上，iOS 系统会保留。两个版本之间，每次改动都会构建一个未经测试的<a href="https://github.com/lamkln/iDroid/releases/tag/beta">测试版</a>，可以在 设置 → 关于与更新 中开启。</span></p>
     <ul class="relist en">
 {items("en")}
     </ul>
@@ -554,7 +554,7 @@ def main():
     for r in rels:
         # The download and release index link here even when the release has no notes.
         langs = tuple(lang for lang in LANGS if lang == "en" or r["notes"][lang])
-        name = {lang: f"iDroid {r['version']}" for lang in LANGS}
+        name = {lang: f"iDroid Completed {r['version']}" for lang in LANGS}
         pages.append(({"path": f"/releases/{r['version']}/", "langs": langs, "modified": r["date"],
                        "crumbs": [(HOME, "/"), (RELEASES, "/releases/"), (name, f"/releases/{r['version']}/")]},
                       {lang: release_source(r, lang) for lang in langs}))

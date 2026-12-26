@@ -14,8 +14,8 @@
     <string name="back">Back</string>
     <string name="retry">Check again</string>
 
-    <string name="welcome_title">Welcome to iDroid</string>
-    <string name="welcome_body">iDroid runs iOS, the operating system for iPhone, inside this app.</string>
+    <string name="welcome_title">Welcome to iDroid Completed</string>
+    <string name="welcome_body">iDroid Completed runs iOS, the operating system for iPhone, inside this app.</string>
     <string name="welcome_note">The firmware is downloaded from Apple\'s servers and prepared once; you can leave the app meanwhile. It is Apple\'s software: by downloading it you agree to use it under Apple\'s license.</string>
     <string name="welcome_start">Start</string>
     <string name="welcome_choose">Choose what to run. The others can be added later, in Settings.</string>
@@ -210,7 +210,7 @@
     <string name="settings_language">Language</string>
     <string name="settings_language_app">App language</string>
     <string name="settings_language_system">System default</string>
-    <string name="settings_language_note">The iDroid interface uses this language.</string>
+    <string name="settings_language_note">The iDroid Completed interface uses this language.</string>
     <string name="settings_language_guest">Guest system language</string>
     <string name="settings_language_guest_system">Follow Android</string>
     <string name="settings_language_guest_note">The guest system uses this language at the next boot.</string>
@@ -353,12 +353,12 @@
     <string name="logs_collecting">Collecting the logs…</string>
     <string name="logs_failed">Could not collect the logs: %1$s</string>
     <string name="settings_licenses">Licenses</string>
-    <string name="about_body">iDroid runs the system of an iPhone, iOS, inside an Android app, directly on this device\'s processor.</string>
+    <string name="about_body">iDroid Completed runs the system of an iPhone, iOS, inside an Android app, directly on this device\'s processor. It is a fork of the upstream iDroid project (tiann/iDroid), under the same GPL-3.0-or-later license.</string>
     <string name="about_site">Website</string>
     <string name="about_source">Source code</string>
     <string name="about_releases">All releases</string>
     <string name="about_firmware">The iOS firmware is Apple\'s software, downloaded from Apple\'s servers and used under Apple\'s license; iDroid contains none of it. iDroid is not affiliated with Apple or Google.</string>
-    <string name="about_trademark">The name iDroid and its picture are the project\'s: the license of the code grants no rights to them (TRADEMARKS.md in the source).</string>
+    <string name="about_trademark">The name iDroid Completed and its picture identify this fork. Upstream iDroid\'s name and apple-on-belly picture remain reserved to the upstream project (TRADEMARKS.md in the source).</string>
     <string name="licenses_body">iDroid is free software: you can pass it on and change it under the GNU General Public License, version 3 or (at your option) any later version. It comes with no warranty.</string>
     <string name="licenses_gpl">GNU General Public License</string>
     <string name="licenses_notices">Notices of the parts</string>
@@ -367,7 +367,7 @@
     <string name="licenses_missing">This build has no %1$s.</string>
 
     <!-- New versions (UpdateCheck). -->
-    <string name="update_title">iDroid %1$s is available (this is %2$s)</string>
+    <string name="update_title">iDroid Completed %1$s is available (this is %2$s)</string>
     <string name="update_title_beta">Beta build %1$s is available (this is %2$s)</string>
     <string name="update_no_notes">This release has no notes.</string>
     <string name="update_download">Download</string>

@@ -14,8 +14,8 @@
     <string name="back">Quay lại</string>
     <string name="retry">Kiểm tra lại</string>
 
-    <string name="welcome_title">Chào mừng đến với iDroid</string>
-    <string name="welcome_body">iDroid chạy iOS, hệ điều hành của iPhone, ngay bên trong ứng dụng này.</string>
+    <string name="welcome_title">Chào mừng đến với iDroid Completed</string>
+    <string name="welcome_body">iDroid Completed chạy iOS, hệ điều hành của iPhone, ngay bên trong ứng dụng này.</string>
     <string name="welcome_note">Firmware được tải từ máy chủ Apple và chuẩn bị một lần; bạn có thể rời ứng dụng trong lúc đó. Đây là phần mềm của Apple: khi tải xuống, bạn đồng ý sử dụng theo giấy phép của Apple.</string>
     <string name="welcome_start">Bắt đầu</string>
     <string name="welcome_choose">Chọn hệ thống muốn chạy. Các hệ thống khác có thể thêm sau trong Cài đặt.</string>

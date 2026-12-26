@@ -2195,7 +2195,7 @@ func TestEnsureMacLinearWindowServerSurfacesPreservesPreferences(t *testing.T) {
 // airportd triggers, restores on-demand services, removes legacy desktop backdrop helper files
 // and jobs, stamps .launchd.pruned, and skips subsequent runs once current.
 func TestRefreshMacLaunchdPrunesOnce(t *testing.T) {
-	for _, previous := range []string{"mac-7", "mac-8", "mac-9", "mac-13"} {
+	for _, previous := range []string{"mac-7", "mac-8", "mac-9", "mac-13", "mac-16"} {
 		t.Run(previous, func(t *testing.T) { checkMacLaunchdUpgrade(t, previous) })
 	}
 }
@@ -2256,6 +2256,9 @@ func checkMacLaunchdUpgrade(t *testing.T, previous string) {
 			},
 			"/System/Library/LaunchDaemons/com.apple.PowerUIAgent.plist": map[string]any{
 				"Label": "com.apple.PowerUIAgent", "MachServices": map[string]any{"com.apple.PowerUIAgent": true},
+			},
+			"/System/Library/LaunchDaemons/com.apple.metadata.mdwrite.plist": map[string]any{
+				"Label": "com.apple.metadata.mdwrite", "RunAtLoad": true, "KeepAlive": true,
 			},
 			"/System/Library/LaunchAgents/com.apple.Finder.plist": map[string]any{
 				"Label": "com.apple.Finder", "RunAtLoad": true,
@@ -2462,6 +2465,7 @@ func checkMacLaunchdUpgrade(t *testing.T, previous string) {
 	}
 	for _, removed := range []string{
 		"/System/Library/LaunchDaemons/com.apple.PowerUIAgent.plist",
+		"/System/Library/LaunchDaemons/com.apple.metadata.mdwrite.plist",
 		"/System/Library/LaunchAgents/com.apple.replayd.plist",
 		"/System/Library/LaunchAgents/com.apple.accessibility.axassetsd.plist",
 		"/System/Library/LaunchAgents/dev.idroid.macos.desktop.plist",

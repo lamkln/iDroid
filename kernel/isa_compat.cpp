@@ -18,6 +18,7 @@
 #include <cstring>
 #include <new>
 
+#include "isa_fp.h"
 #include "loader.h"
 #include "lock.h"
 #include "log.h"
@@ -54,41 +55,12 @@ fpsimd_context* fp_context(mcontext_t& m) {
 // signed conversion was exact, with negative zero treated as inexact.
 bool jscvt(mcontext_t& m, uint32_t insn) {
   auto* fp = fp_context(m);
-  if (!fp || (fp->fpcr & 3)) return false;  // Alternate FP modes (AH/FIZ).
-  const uint64_t bits = fp->vregs[(insn >> 5) & 31];
-  const unsigned exponent = (bits >> 52) & 0x7ff;
-  const uint64_t fraction = bits & ((1ull << 52) - 1);
-  const bool negative = bits >> 63;
-  constexpr uint32_t kInvalid = 1u, kInexact = 1u << 4, kInputDenormal = 1u << 7;
-  uint32_t result = 0, exception = 0;
-  bool exact = bits == 0;
-
-  if (exponent == 0x7ff) {
-    exception = kInvalid;
-  } else if (exponent < 1023) {
-    if (exponent || fraction)
-      exception = exponent == 0 && (fp->fpcr & (1u << 24)) ? kInputDenormal : kInexact;
-  } else {
-    const unsigned shift = exponent - 1023;
-    const uint64_t significand = (1ull << 52) | fraction;
-    uint64_t magnitude = 0;
-    bool integral = true;
-    if (shift < 52) {
-      const unsigned right = 52 - shift;
-      magnitude = significand >> right;
-      integral = (significand & ((1ull << right) - 1)) == 0;
-    } else if (shift < 84) {
-      magnitude = significand << (shift - 52);
-    }
-    result = static_cast<uint32_t>(negative ? 0 - magnitude : magnitude);
-    const bool in_range = shift <= 31 && magnitude <= (negative ? 0x80000000ull : 0x7fffffffull);
-    exception = !in_range ? kInvalid : !integral ? kInexact : 0;
-    exact = exception == 0;
-  }
-  if (fp->fpcr & (exception << 8)) return false;  // Trapping FP exceptions.
-  fp->fpsr |= exception;
-  if ((insn & 31) != 31) m.regs[insn & 31] = result;
-  m.pstate = (m.pstate & ~0xf0000000ull) | (exact ? 1ull << 30 : 0);
+  if (!fp) return false;
+  const auto r = isa_fp::jscvt(fp->vregs[(insn >> 5) & 31], fp->fpcr);
+  if (r.refuse) return false;
+  fp->fpsr |= r.exception;
+  if ((insn & 31) != 31) m.regs[insn & 31] = r.value;
+  m.pstate = (m.pstate & ~0xf0000000ull) | (r.exact ? 1ull << 30 : 0);
   m.pc += 4;
   return true;
 }
@@ -98,31 +70,25 @@ bool jscvt(mcontext_t& m, uint32_t insn) {
 // negative such integer and Invalid. JavaScriptCore's JIT emits them where the CPU is Apple's.
 bool frintts(mcontext_t& m, uint32_t insn) {
   auto* fp = fp_context(m);
-  if (!fp || (fp->fpcr & 3)) return false;  // Alternate FP modes (AH/FIZ).
+  if (!fp) return false;
   const bool dbl = insn & (1u << 22), x = insn & (1u << 15), wide = insn & (1u << 16);
   const unsigned rn = (insn >> 5) & 31, rd = insn & 31;
   double v;
   if (dbl) memcpy(&v, &fp->vregs[rn], 8);
-  else { float f; memcpy(&f, &fp->vregs[rn], 4); v = f; }
-  double r;
-  if (!x) {
-    r = std::trunc(v);
-  } else {
-    static constexpr int kModes[] = {FE_TONEAREST, FE_UPWARD, FE_DOWNWARD, FE_TOWARDZERO};
-    const int saved = fegetround();
-    fesetround(kModes[(fp->fpcr >> 22) & 3]);
-    r = std::nearbyint(v);
-    fesetround(saved);
+  else {
+    float f;
+    memcpy(&f, &fp->vregs[rn], 4);
+    v = f;
   }
-  const double limit = wide ? 0x1p63 : 0x1p31;
-  uint32_t exception = 0;
-  if (std::isnan(v) || r < -limit || r >= limit) r = -limit, exception = 1;  // Invalid
-  else if (r != v) exception = 1u << 4;                                      // Inexact
-  if (fp->fpcr & (exception << 8)) return false;  // Trapping FP exceptions.
-  fp->fpsr |= exception;
+  const auto r = isa_fp::frintts(v, fp->fpcr, /*toward_zero=*/!x, wide);
+  if (r.refuse) return false;
+  fp->fpsr |= r.exception;
   fp->vregs[rd] = 0;
-  if (dbl) memcpy(&fp->vregs[rd], &r, 8);
-  else { const float f = static_cast<float>(r); memcpy(&fp->vregs[rd], &f, 4); }
+  if (dbl) memcpy(&fp->vregs[rd], &r.value, 8);
+  else {
+    const float f = static_cast<float>(r.value);
+    memcpy(&fp->vregs[rd], &f, 4);
+  }
   m.pc += 4;
   return true;
 }
@@ -153,14 +119,14 @@ plain_forms::CodeRanges g_ranges;
 Lock g_ranges_lock;
 
 plain_forms::Lacks lacks() {
-  return {g_address_pac, g_rcpc, g_cntpct.load(std::memory_order_relaxed)};
+  return {g_address_pac, g_rcpc, g_rcpc2, g_cntpct.load(std::memory_order_relaxed)};
 }
 
 // The trap at pc: true when its page has been rewritten and the instruction is to run again.
 bool rewrite_page(uint64_t pc) {
   static uint32_t words[vm::kPage / 4];  // (under the lock)
   const auto l = lacks();
-  if (!l.address_pac && !l.rcpc && !l.cntpct) return false;
+  if (!l.address_pac && !l.rcpc && !l.rcpc2 && !l.cntpct) return false;
   Hold hold(g_ranges_lock);
   if (!g_ranges.contains(pc)) return false;
   const uint64_t page = vm::round_down(pc), page_end = page + vm::kPage;
@@ -186,7 +152,7 @@ bool rewrite_page(uint64_t pc) {
 // The trap at pc was taken before another thread rewrote its page: the word is plain by now.
 bool rewritten_meanwhile(uint64_t pc) {
   const auto l = lacks();
-  if (!l.address_pac && !l.rcpc && !l.cntpct) return false;
+  if (!l.address_pac && !l.rcpc && !l.rcpc2 && !l.cntpct) return false;
   Hold hold(g_ranges_lock);
   uint32_t insn = 0;
   return g_ranges.contains(pc) && trap::copy_in(&insn, pc, sizeof insn) && plain_forms::is_plain(insn);
@@ -254,6 +220,7 @@ bool ldapr(mcontext_t& m, uint32_t insn) {
   const unsigned size = 1u << (insn >> 30);
   const unsigned rn = (insn >> 5) & 31;
   const unsigned rt = insn & 31;
+  if (rn == 31 && (m.sp & 15)) return false;  // CheckSPAlignment(), as RCpc2 and LDRAA do
   const uint64_t addr = rn == 31 ? m.sp : m.regs[rn];
   // What the hardware would fault on faults here too: unaligned, or not readable (looked at
   // without touching it, so as not to fault in the signal handler).

@@ -13,8 +13,8 @@
     <string name="back">上一步</string>
     <string name="retry">重新检测</string>
 
-    <string name="welcome_title">欢迎使用 iDroid</string>
-    <string name="welcome_body">iDroid 在这个 App 里运行 iPhone 的系统 iOS。</string>
+    <string name="welcome_title">欢迎使用 iDroid Completed</string>
+    <string name="welcome_body">iDroid Completed 在这个 App 里运行 iPhone 的系统 iOS。</string>
     <string name="welcome_note">固件从 Apple 的服务器下载并做准备，只需一次，期间可以离开 App。固件是 Apple 的软件，下载即表示你同意按 Apple 的许可协议使用它。</string>
     <string name="welcome_start">开始</string>
     <string name="welcome_choose">选择要运行的系统。其他系统以后可以在设置里添加。</string>

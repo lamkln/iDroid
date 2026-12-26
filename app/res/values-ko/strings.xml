@@ -14,8 +14,8 @@
     <string name="back">이전</string>
     <string name="retry">다시 확인</string>
 
-    <string name="welcome_title">iDroid에 오신 것을 환영합니다</string>
-    <string name="welcome_body">iDroid는 이 앱 안에서 iPhone의 운영체제인 iOS를 실행합니다.</string>
+    <string name="welcome_title">iDroid Completed에 오신 것을 환영합니다</string>
+    <string name="welcome_body">iDroid Completed는 이 앱 안에서 iPhone의 운영체제인 iOS를 실행합니다.</string>
     <string name="welcome_start">시작</string>
 
     <string name="device_title">이 기기</string>

@@ -24,6 +24,7 @@
 
 #include "darwin.h"
 #include "shm.h"
+#include "signals.h"
 #include "gen/trap_names.inc"
 
 namespace idroid::bsd_aio {
@@ -156,6 +157,26 @@ void complete_slot(int slot, uint64_t gen, int err, int64_t ret) {
   shm::futex_wake_all(&g_seq);
 }
 
+// Publish the wait word so a guest signal that arrives before FUTEX_WAIT still
+// invalidates `seq`. Without this, aio_suspend can miss the wakeup and hang.
+bool wait_for_seq(uint32_t seq, int64_t timeout_ns, bool* interrupted) {
+  ThreadHost* th = current_thread();
+  if (th) __atomic_store_n(&th->location_wait, &g_seq, __ATOMIC_RELEASE);
+  bool stop = thread_ending() || (th && guest_signal_has_pending(th));
+  bool woke = false;
+  if (!stop) {
+    woke = shm::wait(&g_seq, seq, timeout_ns, interrupted);
+  } else if (interrupted) {
+    *interrupted = true;
+  }
+  if (th) __atomic_store_n(&th->location_wait, nullptr, __ATOMIC_RELEASE);
+  if (interrupted && !*interrupted &&
+      (thread_ending() || (th && guest_signal_has_pending(th)))) {
+    *interrupted = true;
+  }
+  return woke;
+}
+
 // Delays aio_fsync/fdatasync behind earlier unfinished requests on the same descriptor
 // (or same underlying inode) so a concurrent sync cannot overtake an in-flight write.
 void wait_prior_ops(int fd, const FdMeta& meta, uint64_t my_gen) {
@@ -174,8 +195,7 @@ void wait_prior_ops(int fd, const FdMeta& meta, uint64_t my_gen) {
       if (!has_prior) return;
       seq = g_seq.load(std::memory_order_acquire);
     }
-    bool interrupted = false;
-    shm::wait(&g_seq, seq, -1, &interrupted);
+    wait_for_seq(seq, -1, nullptr);
   }
 }
 
@@ -356,8 +376,11 @@ Sys do_aio_suspend(uint64_t list_addr, int nent, uint64_t timeout_addr, const Op
     }
 
     bool interrupted = false;
-    bool woke = shm::wait(&g_seq, seq, left, &interrupted);
-    if (interrupted) return Sys::fail(d::EINTR_);
+    bool woke = wait_for_seq(seq, left, &interrupted);
+    ThreadHost* th = current_thread();
+    if (interrupted || thread_ending() || (th && guest_signal_has_pending(th))) {
+      return Sys::fail(d::EINTR_);
+    }
     if (!woke && has_timeout) {
       // Re-check once in case a matching op completed as the timeout expired.
       shm::Hold h(g_lock);
