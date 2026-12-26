@@ -30,7 +30,9 @@ Apple's other systems are built on the same kernel. See [Supported systems](#sup
 
 > **Work in progress.** Expect rough edges and missing features. Neither this fork nor upstream
 > iDroid contains Apple software: the app downloads firmware from Apple's servers onto your device.
-> This fork does not claim that iOS support is "complete."
+> This fork does not claim that iOS support is "complete." See
+> [docs/idroid-completed-status.md](docs/idroid-completed-status.md) for what this fork changed
+> and what remains open.
 
 ## Demo
 
@@ -249,11 +251,13 @@ Want to build iDroid from source, inspect how it works, or contribute?
 | [gpu/README.md](gpu/README.md) | Hardware rendering, GPU build, tests, and frame-rate benchmarks |
 | [docs/gpu/README.md](docs/gpu/README.md) | GPU engineering notes and driver workarounds |
 | [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | Known issues, device requirements, and GPU support status |
+| [docs/idroid-completed-status.md](docs/idroid-completed-status.md) | This fork: what changed, what was verified, what remains open |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Licensing rules, DCO sign-off, and clean-room policy |
+| [TRADEMARKS.md](TRADEMARKS.md) | This fork's name/package/logo vs upstream iDroid trademarks |
 
 ## Legal
 
-iDroid is an independent project, not affiliated with or endorsed by Apple or Google.
+iDroid Completed is an independent fork of iDroid, not affiliated with or endorsed by Apple or Google.
 iOS, iPhone, iPad, iPadOS, Mac, macOS, Apple Watch, watchOS, Apple TV and tvOS are trademarks
 of Apple Inc.; Android is a trademark of Google LLC.
 

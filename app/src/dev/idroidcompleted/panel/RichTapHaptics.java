@@ -31,12 +31,13 @@ final class RichTapHaptics extends Haptics {
 
     /** Null unless the device has a player that supports HE 1. */
     static RichTapHaptics create(Context c) {
-        // On duchamp with Android 17 (#2181), HapticPlayer posts to its own worker,
-        // where VibratorManagerService throws in HalVibration.canPipelineWith.
-        // The exception escapes tap()'s catch, and RichTapWorker takes it only once a tap
-        // is lost. Use Android's public effects there.
-        if (Build.VERSION.SDK_INT == 37 && "duchamp".equals(Build.DEVICE)
-                && "Xiaomi".equalsIgnoreCase(Build.MANUFACTURER)) return null;
+        // On Xiaomi/HyperOS with Android 17 (#2181), HapticPlayer posts to its own worker,
+        // where VibratorManagerService can throw in HalVibration.canPipelineWith (null
+        // effect). That exception escapes tap()'s catch; RichTapWorker only helps once the
+        // player's executor field is found and armed. Prefer Android's public effects on
+        // those builds so a single tap cannot take down the app and every iOS process.
+        if (Build.VERSION.SDK_INT >= 37 && "Xiaomi".equalsIgnoreCase(Build.MANUFACTURER))
+            return null;
         try {
             return new RichTapHaptics(c);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
